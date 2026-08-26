@@ -8,7 +8,7 @@
 - [ErrorHandler.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/error/ErrorHandler.cc)
 - [ErrorResponder.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/error/ErrorResponder.cc)
 - [ExceptionHandlerSetup.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/bootstrap/ExceptionHandlerSetup.cc)
-- [api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md)
+- [api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md)
 - [errorAdapter.ts（用户端）](https://github.com/voidvec/fulla/blob/master/frontends/user/src/services/errorAdapter.ts)
 - [errorAdapter.ts（管理端）](https://github.com/voidvec/fulla/blob/master/frontends/admin/src/services/errorAdapter.ts)
 </cite>
@@ -365,7 +365,7 @@ BEH --> ER
 - 500 Internal Server Error：服务器内部错误
 
 章节来源
-- [api-reference.md:270-281](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L270-L281)
+- [api-reference.md:270-281](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L270-L281)
 
 ### 应用错误码与 HTTP 状态码对照表
 - NET_CONNECTION_FAILED（1001）→ 502
@@ -388,7 +388,7 @@ BEH --> ER
 - INTERNAL_ERROR（6001）→ 500
 
 章节来源
-- [api-reference.md:240-249](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L240-L249)
+- [api-reference.md:240-249](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L240-L249)
 - [ErrorCatalog.cc:70-213](https://github.com/voidvec/fulla/blob/master/libs/common/src/error/ErrorCatalog.cc#L70-L213)
 
 ### OAuth2 协议错误码与 HTTP 状态码对照表
@@ -407,7 +407,7 @@ BEH --> ER
 - expired_token → 400
 
 章节来源
-- [api-reference.md:250-269](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L250-L269)
+- [api-reference.md:250-269](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L250-L269)
 - [ErrorCatalog.cc:217-236](https://github.com/voidvec/fulla/blob/master/libs/common/src/error/ErrorCatalog.cc#L217-L236)
 
 ### 客户端错误处理指南

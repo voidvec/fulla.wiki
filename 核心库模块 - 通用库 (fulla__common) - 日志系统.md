@@ -5,7 +5,7 @@
 - [ILogger.h](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/ports/ILogger.h)
 - [DrogonLogger.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/adapters/DrogonLogger.cc)
 - [FakeLogger.h](https://github.com/voidvec/fulla/blob/master/libs/common/testing/include/fulla/common/testing/FakeLogger.h)
-- [observability.md](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md)
+- [observability.md](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md)
 - [CONTRIBUTING.md](https://github.com/voidvec/fulla/blob/master/CONTRIBUTING.md)
 - [V012__audit_logs.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql)
 </cite>
@@ -57,13 +57,13 @@ D --> E
 图表来源
 - [ILogger.h:29-52](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/ports/ILogger.h#L29-L52)
 - [DrogonLogger.cc:9-32](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/adapters/DrogonLogger.cc#L9-L32)
-- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L32-L56)
+- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L32-L56)
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
 
 章节来源
 - [ILogger.h:29-52](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/ports/ILogger.h#L29-L52)
 - [DrogonLogger.cc:9-32](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/adapters/DrogonLogger.cc#L9-L32)
-- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L32-L56)
+- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L32-L56)
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
 
 ## 核心组件
@@ -102,7 +102,7 @@ Domain->>Audit : 写入结构化审计记录
 图表来源
 - [ILogger.h:29-52](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/ports/ILogger.h#L29-L52)
 - [DrogonLogger.cc:9-32](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/adapters/DrogonLogger.cc#L9-L32)
-- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L32-L56)
+- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L32-L56)
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
 
 ## 详细组件分析
@@ -135,7 +135,7 @@ Domain->>Audit : 写入结构化审计记录
   - audit_logs 表包含时间戳、主体、动作、目标、结果、IP、User-Agent、RequestID、详情等字段，并提供常用索引
 
 章节来源
-- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L32-L56)
+- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L32-L56)
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
 
 ### 日志输出目标与轮转策略
@@ -148,14 +148,14 @@ Domain->>Audit : 写入结构化审计记录
 
 章节来源
 - [DrogonLogger.cc:9-32](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/adapters/DrogonLogger.cc#L9-L32)
-- [observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L1-L30)
+- [observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L1-L30)
 
 ### 结构化日志记录
 - 在请求处理链路中，所有日志自动附带 RequestId，便于跨组件追踪
 - 审计日志采用固定键名与 JSONB 详情，便于检索与分析
 
 章节来源
-- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L32-L56)
+- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L32-L56)
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
 
 ### 日志过滤
@@ -173,7 +173,7 @@ Domain->>Audit : 写入结构化审计记录
 - 建议：在高吞吐路径避免 Trace/Debug 级别；对热点路径使用 Info/Warn/Error
 
 章节来源
-- [observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L1-L30)
+- [observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L1-L30)
 
 ### 使用示例（API 与最佳实践）
 - 基本用法
@@ -257,7 +257,7 @@ FakeLogger ..|> ILogger : "实现"
   - 借助 FakeLogger 在单元测试中精确断言日志内容与级别
 
 章节来源
-- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L32-L56)
+- [observability.md:32-56](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L32-L56)
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
 - [FakeLogger.h:40-63](https://github.com/voidvec/fulla/blob/master/libs/common/testing/include/fulla/common/testing/FakeLogger.h#L40-L63)
 
@@ -277,4 +277,4 @@ fulla::common 的日志系统通过 ILogger 接口实现了领域层与具体实
 
 章节来源
 - [V012__audit_logs.sql:4-22](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V012__audit_logs.sql#L4-L22)
-- [observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L1-L30)
+- [observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L1-L30)

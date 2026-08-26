@@ -11,7 +11,7 @@
 - [scripts/backend/common-test-functions.ps1](https://github.com/voidvec/fulla/blob/master/scripts/backend/common-test-functions.ps1)
 - [scripts/backend/validate-openapi.sh](https://github.com/voidvec/fulla/blob/master/scripts/backend/validate-openapi.sh)
 - [apps/server/docs/api/openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
-- [docs/backend/testing-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/testing-guide.md)
+- [docs/backend/testing-guide.md](https://github.com/voidvec/fulla/blob/master/docs/contribute/testing-guide.md)
 - [.github/workflows/ci.yml](https://github.com/voidvec/fulla/blob/master/.github/workflows/ci.yml)
 - [tests/integration/controllers/ApiDocEndpointHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/controllers/ApiDocEndpointHttpTest.cc)
 - [tests/common/OpenApiGeneratorTest.cc](https://github.com/voidvec/fulla/blob/master/tests/common/OpenApiGeneratorTest.cc)
@@ -72,7 +72,7 @@ I["api-docs.spec.ts<br/>Swagger UI E2E"] --> F
 
 **章节来源**
 - [scripts/backend/full-test.sh:1-157](https://github.com/voidvec/fulla/blob/master/scripts/backend/full-test.sh#L1-L157)
-- [docs/backend/testing-guide.md:1-352](https://github.com/voidvec/fulla/blob/master/docs/backend/testing-guide.md#L1-L352)
+- [docs/backend/testing-guide.md:1-352](https://github.com/voidvec/fulla/blob/master/docs/contribute/testing-guide.md#L1-L352)
 
 ## 核心组件
 - OAuth2端点测试脚本（Shell/PowerShell）
@@ -267,7 +267,7 @@ Spec-->>CI : 校验结果
 - [scripts/backend/test-admin-endpoints.sh:482-503](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-admin-endpoints.sh#L482-L503)
 - [scripts/backend/test-oauth2-endpoints.sh:148-165](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-oauth2-endpoints.sh#L148-L165)
 - [scripts/backend/test-oauth2-endpoints.sh:726-750](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-oauth2-endpoints.sh#L726-L750)
-- [docs/productization-evolution/benchmark-facility-design.md:213-267](https://github.com/voidvec/fulla/blob/master/docs/productization-evolution/benchmark-facility-design.md#L213-L267)
+- [docs/productization-evolution/benchmark-facility-design.md:213-267](https://fulla.dev/docs/intro)
 
 ## 依赖关系分析
 - 测试脚本依赖
@@ -309,8 +309,8 @@ CI --> BuildTest["build-test<br/>多平台构建与测试"]
   - 防止账户锁定（预seed独立用户）、防止刷新令牌家族作废（每VU独立RT）、避免introspect快路径导致虚高。
 
 **章节来源**
-- [docs/productization-evolution/benchmark-facility-design.md:213-267](https://github.com/voidvec/fulla/blob/master/docs/productization-evolution/benchmark-facility-design.md#L213-L267)
-- [docs/productization-evolution/benchmark-facility-design.md:383-397](https://github.com/voidvec/fulla/blob/master/docs/productization-evolution/benchmark-facility-design.md#L383-L397)
+- [docs/productization-evolution/benchmark-facility-design.md:213-267](https://fulla.dev/docs/intro)
+- [docs/productization-evolution/benchmark-facility-design.md:383-397](https://fulla.dev/docs/intro)
 
 ## 故障排查指南
 - 常见问题
@@ -323,7 +323,7 @@ CI --> BuildTest["build-test<br/>多平台构建与测试"]
   - 使用公共函数重置管理员账户与锁状态，确保测试环境稳定。
 
 **章节来源**
-- [docs/backend/testing-guide.md:302-352](https://github.com/voidvec/fulla/blob/master/docs/backend/testing-guide.md#L302-L352)
+- [docs/backend/testing-guide.md:302-352](https://github.com/voidvec/fulla/blob/master/docs/contribute/testing-guide.md#L302-L352)
 - [scripts/backend/common-test-functions.sh:150-161](https://github.com/voidvec/fulla/blob/master/scripts/backend/common-test-functions.sh#L150-L161)
 - [scripts/backend/common-test-functions.ps1:28-72](https://github.com/voidvec/fulla/blob/master/scripts/backend/common-test-functions.ps1#L28-L72)
 
@@ -341,7 +341,7 @@ Fulla的API测试体系通过跨平台的OAuth2与Admin端点脚本、统一的�
   - sdk-smoke：全栈冒烟验证。
 
 **章节来源**
-- [docs/backend/testing-guide.md:7-46](https://github.com/voidvec/fulla/blob/master/docs/backend/testing-guide.md#L7-L46)
+- [docs/backend/testing-guide.md:7-46](https://github.com/voidvec/fulla/blob/master/docs/contribute/testing-guide.md#L7-L46)
 - [scripts/backend/full-test.sh:51-80](https://github.com/voidvec/fulla/blob/master/scripts/backend/full-test.sh#L51-L80)
 - [.github/workflows/ci.yml:32-72](https://github.com/voidvec/fulla/blob/master/.github/workflows/ci.yml#L32-L72)
 - [.github/workflows/ci.yml:77-151](https://github.com/voidvec/fulla/blob/master/.github/workflows/ci.yml#L77-L151)

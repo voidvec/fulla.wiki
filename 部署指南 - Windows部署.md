@@ -4,15 +4,15 @@
 **本文引用的文件**
 - [deploy/docker/Dockerfile](https://github.com/voidvec/fulla/blob/master/deploy/docker/Dockerfile)
 - [deploy/docker/docker-compose.yml](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.yml)
-- [docs/ops/deployment-windows-docker-desktop.md](https://github.com/voidvec/fulla/blob/master/docs/ops/deployment-windows-docker-desktop.md)
+- [docs/ops/deployment-windows-docker-desktop.md](https://github.com/voidvec/fulla/blob/master/docs/operate/deployment-windows-docker-desktop.md)
 - [scripts/backend/build.bat](https://github.com/voidvec/fulla/blob/master/scripts/backend/build.bat)
 - [scripts/backend/env_setup.bat](https://github.com/voidvec/fulla/blob/master/scripts/backend/env_setup.bat)
 - [scripts/backend/setup_database.bat](https://github.com/voidvec/fulla/blob/master/scripts/backend/setup_database.bat)
 - [apps/server/CMakeLists.txt](https://github.com/voidvec/fulla/blob/master/apps/server/CMakeLists.txt)
 - [CMakeLists.txt](https://github.com/voidvec/fulla/blob/master/CMakeLists.txt)
 - [deploy/observability/prometheus.yml](https://github.com/voidvec/fulla/blob/master/deploy/observability/prometheus.yml)
-- [docs/backend/observability.md](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md)
-- [docs/backend/docker-deployment.md](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md)
+- [docs/backend/observability.md](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md)
+- [docs/backend/docker-deployment.md](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md)
 </cite>
 
 ## 目录
@@ -114,8 +114,8 @@ BE-->>PM : 指标数据
 - 邮件服务默认Console模式，便于本地调试
 
 章节来源
-- [docs/ops/deployment-windows-docker-desktop.md:1-250](https://github.com/voidvec/fulla/blob/master/docs/ops/deployment-windows-docker-desktop.md#L1-L250)
-- [docs/ops/deployment-windows-docker-desktop.md:250-514](https://github.com/voidvec/fulla/blob/master/docs/ops/deployment-windows-docker-desktop.md#L250-L514)
+- [docs/ops/deployment-windows-docker-desktop.md:1-250](https://github.com/voidvec/fulla/blob/master/docs/operate/deployment-windows-docker-desktop.md#L1-L250)
+- [docs/ops/deployment-windows-docker-desktop.md:250-514](https://github.com/voidvec/fulla/blob/master/docs/operate/deployment-windows-docker-desktop.md#L250-L514)
 - [deploy/docker/docker-compose.yml:1-127](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.yml#L1-L127)
 
 ### Windows原生构建与部署（Visual Studio + CMake + Conan）
@@ -186,7 +186,7 @@ Run --> End(["完成"])
   - 常见端口：5555(后端)、8080(前端)、8081(管理后台)、5433(Postgres)、6380(Redis)、9090(Prometheus)
 
 章节来源
-- [docs/ops/deployment-windows-docker-desktop.md:626-710](https://github.com/voidvec/fulla/blob/master/docs/ops/deployment-windows-docker-desktop.md#L626-L710)
+- [docs/ops/deployment-windows-docker-desktop.md:626-710](https://github.com/voidvec/fulla/blob/master/docs/operate/deployment-windows-docker-desktop.md#L626-L710)
 - [deploy/docker/docker-compose.yml:1-127](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.yml#L1-L127)
 
 ### Windows下的数据库部署
@@ -208,7 +208,7 @@ Run --> End(["完成"])
 - 生产环境建议关闭对外暴露的/metrics端点
 
 章节来源
-- [docs/backend/docker-deployment.md:139-202](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md#L139-L202)
+- [docs/backend/docker-deployment.md:139-202](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md#L139-L202)
 
 ### 监控与日志收集（Windows）
 - Prometheus
@@ -221,8 +221,8 @@ Run --> End(["完成"])
 
 章节来源
 - [deploy/observability/prometheus.yml:1-8](https://github.com/voidvec/fulla/blob/master/deploy/observability/prometheus.yml#L1-L8)
-- [docs/backend/observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L1-L30)
-- [docs/backend/docker-deployment.md:139-202](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md#L139-L202)
+- [docs/backend/observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L1-L30)
+- [docs/backend/docker-deployment.md:139-202](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md#L139-L202)
 
 ## 依赖关系分析
 - 构建期依赖
@@ -270,8 +270,8 @@ PROM --> App
   - 通过Prometheus观察QPS、延迟、活跃Token数，结合业务峰值规划资源
 
 章节来源
-- [docs/backend/docker-deployment.md:197-202](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md#L197-L202)
-- [docs/backend/observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/backend/observability.md#L1-L30)
+- [docs/backend/docker-deployment.md:197-202](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md#L197-L202)
+- [docs/backend/observability.md:1-30](https://github.com/voidvec/fulla/blob/master/docs/operate/observability.md#L1-L30)
 
 ## 故障排查指南
 常见问题与定位方法
@@ -288,7 +288,7 @@ PROM --> App
   - 检查磁盘空间与网络
 
 章节来源
-- [docs/ops/deployment-windows-docker-desktop.md:626-710](https://github.com/voidvec/fulla/blob/master/docs/ops/deployment-windows-docker-desktop.md#L626-L710)
+- [docs/ops/deployment-windows-docker-desktop.md:626-710](https://github.com/voidvec/fulla/blob/master/docs/operate/deployment-windows-docker-desktop.md#L626-L710)
 
 ## 结论
 - 在Windows环境下，优先推荐使用Docker Desktop快速验证与部署全栈，保证与Linux生产一致性
@@ -311,5 +311,5 @@ PROM --> App
   - http://localhost:9090
 
 章节来源
-- [docs/ops/deployment-windows-docker-desktop.md:190-250](https://github.com/voidvec/fulla/blob/master/docs/ops/deployment-windows-docker-desktop.md#L190-L250)
+- [docs/ops/deployment-windows-docker-desktop.md:190-250](https://github.com/voidvec/fulla/blob/master/docs/operate/deployment-windows-docker-desktop.md#L190-L250)
 - [deploy/docker/docker-compose.yml:1-127](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.yml#L1-L127)

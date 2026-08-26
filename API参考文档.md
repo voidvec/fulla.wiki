@@ -3,13 +3,13 @@
 <cite>
 **本文引用的文件**
 - [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)
-- [docs/backend/api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md)
+- [docs/backend/api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md)
 - [libs/drogon/include/fulla/drogon/controllers/AuthorizationEndpointController.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/AuthorizationEndpointController.h)
 - [libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h)
 - [libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h)
 - [apps/server/src/bootstrap/ControllerRegistration.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/bootstrap/ControllerRegistration.cc)
 - [apps/server/src/bootstrap/OpenApiSetup.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/bootstrap/OpenApiSetup.cc)
-- [docs/backend/security-hardening.md](https://github.com/voidvec/fulla/blob/master/docs/backend/security-hardening.md)
+- [docs/backend/security-hardening.md](https://github.com/voidvec/fulla/blob/master/docs/architecture/security-architecture.md)
 </cite>
 
 ## 目录
@@ -64,7 +64,7 @@ OpenApi["OpenAPI 生成<br/>OpenApiSetup.cc"] --> Docs["openapi.json / Swagger U
 
 章节来源
 - [apps/server/openapi.yaml:41-1695](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L41-L1695)
-- [docs/backend/api-reference.md:7-17](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L7-L17)
+- [docs/backend/api-reference.md:7-17](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L7-L17)
 
 ## 架构总览
 下图展示典型授权码流程中各端点的调用顺序与交互主体。
@@ -115,7 +115,7 @@ U-->>C : 200 用户信息(JSON)
   - 方法: GET
   - 认证: Bearer Token
   - 响应: 200 {sub, name, email, picture...}
-  - 参考路径: [apps/server/openapi.yaml:113-145](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L113-L145), [TokenEndpointController.h:35-40](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h#L35-L40)
+  - 参考路径: [apps/server/openapi.yaml:113-145](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L113-L145), [TokenEndpointController.h:35-40](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h#L35-L40)
 
 - OIDC 发现与 JWKS
   - /.well-known/openid-configuration: GET 返回提供者元数据
@@ -229,10 +229,10 @@ U-->>C : 200 用户信息(JSON)
 - 应用错误码: 统一 Error Envelope，包含 category/code/details/message/request_id
 - OAuth2 协议错误码: RFC 6749 §5.2 标准 error/error_description/error_uri
 - HTTP 状态码映射: 400/401/403/429/500/503 等
-- 参考路径: [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L213-L281)
+- 参考路径: [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L213-L281)
 
 章节来源
-- [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L213-L281)
+- [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L213-L281)
 
 ### WebSocket 与实时通信
 - 当前仓库未提供 WebSocket 相关控制器或路由定义。如需实时通信，建议在后端引入 WebSocket 控制器并在 ControllerRegistration 中注册。
@@ -267,19 +267,19 @@ OpenApi["OpenApiSetup.cc"] --> Spec["openapi.json"]
 - 速率限制：使用 Hodor 插件实现令牌桶算法，支持 IP/用户/全局多层级限制，白名单跳过限制
 - 关键接口限制示例：/oauth2/login、/oauth2/token、/api/register 有严格每分钟限制，超限返回 429
 - 安全响应头：全局注入现代安全头，防御常见 Web 攻击
-- 参考路径: [docs/backend/security-hardening.md:5-32](https://github.com/voidvec/fulla/blob/master/docs/backend/security-hardening.md#L5-L32)
+- 参考路径: [docs/backend/security-hardening.md:5-32](https://github.com/voidvec/fulla/blob/master/docs/architecture/security-architecture.md#L5-L32)
 
 章节来源
-- [docs/backend/security-hardening.md:5-32](https://github.com/voidvec/fulla/blob/master/docs/backend/security-hardening.md#L5-L32)
+- [docs/backend/security-hardening.md:5-32](https://github.com/voidvec/fulla/blob/master/docs/architecture/security-architecture.md#L5-L32)
 
 ## 故障排查指南
 - 无法访问 Swagger UI：确认静态资源目录存在且服务已启用
 - OpenAPI 生成失败：运行单元测试定位注册错误，检查控制器是否已正确注册
 - 文档不一致：确保控制器变更后重新生成 openapi.json 并提交
-- 参考路径: [docs/backend/api-reference.md:284-310](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L284-L310)
+- 参考路径: [docs/backend/api-reference.md:284-310](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L284-L310)
 
 章节来源
-- [docs/backend/api-reference.md:284-310](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L284-L310)
+- [docs/backend/api-reference.md:284-310](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L284-L310)
 
 ## 结论
 Fulla 提供了完整的 OAuth2/OIDC 协议端点与管理 API，遵循标准规范并通过 OpenAPI 进行契约化管理。结合 Hodor 速率限制与安全响应头，具备生产可用性与可观测性。建议按本参考文档进行集成与测试，关注错误码与限流策略，确保稳定运行。

@@ -12,7 +12,7 @@
 - [Pkce.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/pkce/Pkce.cc)
 - [AuthorizationEndpointController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/AuthorizationEndpointController.cc)
 - [openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)
-- [api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md)
+- [api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md)
 - [V014__device_codes.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V014__device_codes.sql)
 - [Oauth2DeviceCodes.cc](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/models/Oauth2DeviceCodes.cc)
 </cite>
@@ -177,7 +177,7 @@ Redirect --> End(["结束"])
 
 章节来源
 - [TokenService.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/TokenService.cc)
-- [api-reference.md:60-112](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L60-L112)
+- [api-reference.md:60-112](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L60-L112)
 
 ### 设备授权流程（Device Authorization Grant）
 - 适用场景：输入受限设备（TV、IoT）通过手机/电脑完成授权。
@@ -352,7 +352,7 @@ fulla::oauth2 提供了符合 OAuth2/OIDC 规范的纯协议实现，覆盖授�
   - error、error_description（如 invalid_grant、invalid_client）
 
 章节来源
-- [api-reference.md:60-112](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L60-L112)
+- [api-reference.md:60-112](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L60-L112)
 
 ### 设备授权端点（/oauth2/device_authorization）
 - 方法：POST

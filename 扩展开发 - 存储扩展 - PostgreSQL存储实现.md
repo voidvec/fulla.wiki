@@ -6,8 +6,8 @@
 - [PostgresRepositoryBase.cc](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresRepositoryBase.cc)
 - [PostgresClientRepository.cc](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresClientRepository.cc)
 - [PostgresTokenRepository.cc](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresTokenRepository.cc)
-- [SchemaManager.h](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.h)
-- [SchemaManager.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc)
+- [SchemaManager.h](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.h)
+- [SchemaManager.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc)
 - [config.json](https://github.com/voidvec/fulla/blob/master/apps/server/config/config.json)
 - [V001__schema_migrations.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V001__schema_migrations.sql)
 - [SKILL.md（ORM模型生成）](https://github.com/voidvec/fulla/blob/master/.claude/skills/orm-gen/SKILL.md)
@@ -60,12 +60,12 @@ F --> G
 
 图表来源
 - [config.json:9-27](https://github.com/voidvec/fulla/blob/master/apps/server/config/config.json#L9-L27)
-- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L175-L233)
+- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L175-L233)
 - [PostgresRepositoryBase.cc:7-29](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresRepositoryBase.cc#L7-L29)
 
 章节来源
 - [config.json:9-27](https://github.com/voidvec/fulla/blob/master/apps/server/config/config.json#L9-L27)
-- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L175-L233)
+- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L175-L233)
 - [PostgresRepositoryBase.cc:7-29](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresRepositoryBase.cc#L7-L29)
 
 ## 核心组件
@@ -77,7 +77,7 @@ F --> G
 章节来源
 - [PostgresRepositoryBase.h:49-70](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/include/fulla/storage/postgres/PostgresRepositoryBase.h#L49-L70)
 - [PostgresRepositoryBase.cc:7-29](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresRepositoryBase.cc#L7-L29)
-- [SchemaManager.h:20-96](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.h#L20-L96)
+- [SchemaManager.h:20-96](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.h#L20-L96)
 - [SKILL.md（ORM模型生成）:592-626](https://github.com/voidvec/fulla/blob/master/.claude/skills/orm-gen/SKILL.md#L592-L626)
 
 ## 架构总览
@@ -184,19 +184,19 @@ Next -- 否 --> Done
 ```
 
 图表来源
-- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L175-L233)
-- [SchemaManager.cc:274-293](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L274-L293)
-- [SchemaManager.cc:295-333](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L295-L333)
-- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L353-L411)
-- [SchemaManager.cc:413-423](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L413-L423)
+- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L175-L233)
+- [SchemaManager.cc:274-293](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L274-L293)
+- [SchemaManager.cc:295-333](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L295-L333)
+- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L353-L411)
+- [SchemaManager.cc:413-423](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L413-L423)
 
 章节来源
-- [SchemaManager.h:20-96](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.h#L20-L96)
-- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L175-L233)
-- [SchemaManager.cc:274-293](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L274-L293)
-- [SchemaManager.cc:295-333](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L295-L333)
-- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L353-L411)
-- [SchemaManager.cc:413-423](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L413-L423)
+- [SchemaManager.h:20-96](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.h#L20-L96)
+- [SchemaManager.cc:175-233](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L175-L233)
+- [SchemaManager.cc:274-293](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L274-L293)
+- [SchemaManager.cc:295-333](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L295-L333)
+- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L353-L411)
+- [SchemaManager.cc:413-423](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L413-L423)
 - [V001__schema_migrations.sql:1-9](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V001__schema_migrations.sql#L1-L9)
 
 ### 错误处理与重试机制
@@ -207,7 +207,7 @@ Next -- 否 --> Done
 章节来源
 - [PostgresClientRepository.cc:136-258](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresClientRepository.cc#L136-L258)
 - [PostgresTokenRepository.cc:27-75](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresTokenRepository.cc#L27-L75)
-- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L353-L411)
+- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L353-L411)
 
 ### 配置示例与最佳实践
 - 连接池建议：
@@ -285,7 +285,7 @@ PostgresTokenRepository --> PostgresRepositoryBase : "继承/复用"
 
 章节来源
 - [DbLeakVerificationTest.cc:93-118](https://github.com/voidvec/fulla/blob/master/tests/security/injection/DbLeakVerificationTest.cc#L93-L118)
-- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemasManager.cc#L353-L411)
+- [SchemaManager.cc:353-411](https://github.com/voidvec/fulla/blob/master/apps/server/src/SchemaManager.cc#L353-L411)
 
 ## 结论
 PostgreSQL存储层基于Drogon ORM与仓储模式，提供了清晰的读写分离、事务与并发控制、版本化迁移与健壮的错误处理。配合合理的索引设计与连接池调优，可在高并发场景下保持稳定与高性能。建议在生产环境中启用读写分离、合理设置超时与连接池大小，并将迁移纳入CI/CD流程以确保一致性。

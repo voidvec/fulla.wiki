@@ -16,8 +16,8 @@
 - [V006__oauth2_scopes.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql)
 - [config.json](https://github.com/voidvec/fulla/blob/master/apps/server/config/config.json)
 - [openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)
-- [data-persistence.md](https://github.com/voidvec/fulla/blob/master/docs/backend/data-persistence.md)
-- [design.md](https://github.com/voidvec/fulla/blob/master/docs/history/design/kiro-specs/fulla-sdk-refactor/design.md)
+- [data-persistence.md](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md)
+- [design.md](https://fulla.dev/docs/intro)
 </cite>
 
 ## 目录
@@ -225,7 +225,7 @@ IConsentRepository <|.. PostgresConsentRepository
 - 数据迁移：通过 V006__oauth2_scopes.sql 初始化 scopes、client_scopes、user_consents、subject_mappings 表与默认数据，支持幂等插入与索引优化。
 
 章节来源
-- [data-persistence.md:174-189](https://github.com/voidvec/fulla/blob/master/docs/backend/data-persistence.md#L174-L189)
+- [data-persistence.md:174-189](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md#L174-L189)
 - [V006__oauth2_scopes.sql:1-55](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql#L1-L55)
 
 ### 配置选项与安全考虑
@@ -333,5 +333,5 @@ Ctrl --> Api["OpenAPI 文档"]
   - 清理服务负责授权码与令牌过期清理，可按需扩展同意记录清理策略。
 
 章节来源
-- [design.md:239-244](https://github.com/voidvec/fulla/blob/master/docs/history/design/kiro-specs/fulla-sdk-refactor/design.md#L239-L244)
-- [data-persistence.md:174-189](https://github.com/voidvec/fulla/blob/master/docs/backend/data-persistence.md#L174-L189)
+- [design.md:239-244](https://fulla.dev/docs/intro)
+- [data-persistence.md:174-189](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md#L174-L189)

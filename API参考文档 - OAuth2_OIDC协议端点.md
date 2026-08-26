@@ -11,8 +11,8 @@
 - [libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h)
 - [libs/drogon/include/fulla/drogon/plugin/OAuth2Plugin.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/plugin/OAuth2Plugin.h)
 - [libs/drogon/src/plugin/OAuth2Plugin.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/plugin/OAuth2Plugin.cc)
-- [docs/backend/oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md)
-- [docs/history/PRD/mfa_auth_code_pkce_design.md](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/mfa_auth_code_pkce_design.md)
+- [docs/backend/oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md)
+- [docs/history/PRD/mfa_auth_code_pkce_design.md](https://fulla.dev/docs/intro)
 </cite>
 
 ## 目录
@@ -160,7 +160,7 @@ Redirect --> End
 **章节来源**
 - [libs/drogon/include/fulla/drogon/controllers/AuthorizationEndpointController.h:25-32](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/AuthorizationEndpointController.h#L25-L32)
 - [libs/drogon/src/controllers/AuthorizationEndpointController.cc:424-451](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/AuthorizationEndpointController.cc#L424-L451)
-- [docs/history/PRD/mfa_auth_code_pkce_design.md:28-93](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/mfa_auth_code_pkce_design.md#L28-L93)
+- [docs/history/PRD/mfa_auth_code_pkce_design.md:28-93](https://fulla.dev/docs/intro)
 
 ### 令牌端点 /oauth2/token
 - 方法：POST
@@ -255,7 +255,7 @@ U-->>C : JSON 用户信息
 **章节来源**
 - [libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h:22-33](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h#L22-L33)
 - [apps/server/openapi.yaml:57-71](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L57-L71)
-- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L5-L27)
+- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L5-L27)
 
 ### JWKS 端点 /.well-known/jwks.json
 - 方法：GET
@@ -265,7 +265,7 @@ U-->>C : JSON 用户信息
 **章节来源**
 - [libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h:33-47](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h#L33-L47)
 - [apps/server/openapi.yaml:41-56](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L41-L56)
-- [docs/backend/oidc-guide.md:29-52](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L29-L52)
+- [docs/backend/oidc-guide.md:29-52](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L29-L52)
 
 ### 其他协议端点（令牌端点内）
 - /oauth2/introspect（RFC 7662）：查询访问令牌状态
@@ -349,7 +349,7 @@ DiscoveryController --> OAuth2Plugin : "读取元数据/JWK"
 **章节来源**
 - [libs/drogon/src/controllers/AuthorizationEndpointController.cc:424-451](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/AuthorizationEndpointController.cc#L424-L451)
 - [libs/drogon/src/controllers/TokenEndpointController.cc:790-822](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/TokenEndpointController.cc#L790-L822)
-- [docs/backend/oidc-guide.md:72-90](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L72-L90)
+- [docs/backend/oidc-guide.md:72-90](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L72-L90)
 
 ## 结论
 本系统实现了标准的 OAuth2/OIDC 协议端点，涵盖授权码、客户端凭证、刷新令牌流程，并提供发现与 JWKS 能力。通过控制器与插件的分层设计，保证了可扩展性与可维护性。建议在生产环境启用 PKCE、严格校验 redirect_uri、合理配置 TTL 与缓存，并结合审计与监控保障安全与稳定性。
@@ -367,10 +367,10 @@ DiscoveryController --> OAuth2Plugin : "读取元数据/JWK"
 - 参考实现路径
   - 授权端点：[AuthorizationEndpointController:25-32](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/AuthorizationEndpointController.h#L25-L32)
   - 令牌交换：[TokenEndpointController:33-80](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h#L33-L80)
-  - PKCE 设计与流程：[mfa_auth_code_pkce_design:28-93](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/mfa_auth_code_pkce_design.md#L28-L93)
+  - PKCE 设计与流程：[mfa_auth_code_pkce_design:28-93](https://fulla.dev/docs/intro)
 
 **章节来源**
-- [docs/history/PRD/mfa_auth_code_pkce_design.md:28-93](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/mfa_auth_code_pkce_design.md#L28-L93)
+- [docs/history/PRD/mfa_auth_code_pkce_design.md:28-93](https://fulla.dev/docs/intro)
 
 ### 客户端凭证流程完整示例
 - 步骤
@@ -404,10 +404,10 @@ DiscoveryController --> OAuth2Plugin : "读取元数据/JWK"
 - PKCE
   - 公共客户端强制 S256；私有客户端可使用 plain/S256
 - 参考
-  - OIDC 指南与 claims 说明：[oidc-guide:55-98](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L55-L98)
+  - OIDC 指南与 claims 说明：[oidc-guide:55-98](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L55-L98)
 
 **章节来源**
-- [docs/backend/oidc-guide.md:55-98](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L55-L98)
+- [docs/backend/oidc-guide.md:55-98](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L55-L98)
 
 ### 错误处理与重定向
 - 授权端点错误：返回标准 OAuth2 错误 JSON，并设置对应 HTTP 状态码

@@ -3,7 +3,7 @@
 <cite>
 **本文引用的文件**
 - [AuthorizationFilter.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/filters/AuthorizationFilter.cc)
-- [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md)
+- [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md)
 - [V005__rbac_schema.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql)
 - [V006__oauth2_scopes.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql)
 - [AuthorizationService.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/AuthorizationService.cc)
@@ -66,7 +66,7 @@ AdminUI --> DB
 - [V006__oauth2_scopes.sql:1-55](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql#L1-L55)
 
 章节来源
-- [rbac-guide.md:1-83](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L1-L83)
+- [rbac-guide.md:1-83](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L1-L83)
 - [V005__rbac_schema.sql:1-59](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql#L1-L59)
 - [V006__oauth2_scopes.sql:1-55](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql#L1-L55)
 
@@ -347,13 +347,13 @@ Fulla 的 RBAC 与 OAuth2 Scope 体系通过“请求级角色拦截 + 协议级
   - 定期审查用户同意记录与客户端允许列表
 
 章节来源
-- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L41-L69)
+- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L41-L69)
 - [SettingsPage.vue:92-115](https://github.com/voidvec/fulla/blob/master/frontends/admin/src/pages/settings/SettingsPage.vue#L92-L115)
 
 ### 常见问题解决方案
 - 无法访问管理接口
   - 确认用户已分配 admin 角色，且请求路径命中 rbac_rules
-  - 参考：[rbac-guide.md:71-82](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L71-L82)
+  - 参考：[rbac-guide.md:71-82](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L71-L82)
 - Scope 始终需要同意
   - 检查用户是否已对该客户端授予对应 Scope 的同意
   - 参考：[V006__oauth2_scopes.sql:19-26](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql#L19-L26)
@@ -362,6 +362,6 @@ Fulla 的 RBAC 与 OAuth2 Scope 体系通过“请求级角色拦截 + 协议级
   - 参考：[IdentityService.cc:176-225](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/IdentityService.cc#L176-L225)
 
 章节来源
-- [rbac-guide.md:71-82](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L71-L82)
+- [rbac-guide.md:71-82](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L71-L82)
 - [V006__oauth2_scopes.sql:19-26](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql#L19-L26)
 - [IdentityService.cc:176-225](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/IdentityService.cc#L176-L225)

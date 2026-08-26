@@ -6,7 +6,7 @@
 - [ConfigTypes.h](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigTypes.h)
 - [ConfigManager.cc](https://github.com/voidvec/fulla/blob/master/libs/common/src/config/ConfigManager.cc)
 - [main.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/main.cc)
-- [configuration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/configuration-guide.md)
+- [configuration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md)
 - [EnvConfigTest.cc](https://github.com/voidvec/fulla/blob/master/tests/unit/config/EnvConfigTest.cc)
 - [ConfigTest.cc](https://github.com/voidvec/fulla/blob/master/tests/unit/config/ConfigTest.cc)
 </cite>
@@ -49,14 +49,14 @@ A --> E["文档说明<br/>docs/backend/configuration-guide.md"]
 - [ConfigManager.cc:126-150](https://github.com/voidvec/fulla/blob/master/libs/common/src/config/ConfigManager.cc#L126-L150)
 - [ConfigTypes.h:10-46](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigTypes.h#L10-L46)
 - [ConfigManager.h:11-40](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigManager.h#L11-L40)
-- [configuration-guide.md:1-27](https://github.com/voidvec/fulla/blob/master/docs/backend/configuration-guide.md#L1-L27)
+- [configuration-guide.md:1-27](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md#L1-L27)
 
 章节来源
 - [main.cc:75-95](https://github.com/voidvec/fulla/blob/master/apps/server/src/main.cc#L75-L95)
 - [ConfigManager.cc:126-150](https://github.com/voidvec/fulla/blob/master/libs/common/src/config/ConfigManager.cc#L126-L150)
 - [ConfigTypes.h:10-46](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigTypes.h#L10-L46)
 - [ConfigManager.h:11-40](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigManager.h#L11-L40)
-- [configuration-guide.md:1-27](https://github.com/voidvec/fulla/blob/master/docs/backend/configuration-guide.md#L1-L27)
+- [configuration-guide.md:1-27](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md#L1-L27)
 
 ## 核心组件
 - ConfigManager：提供配置加载、环境变量覆盖、JSON 路径解析、类型安全的 get 访问器以及 validate 校验能力。
@@ -100,7 +100,7 @@ CM-->>App : 返回配置或错误
 - [ConfigManager.cc:152-190](https://github.com/voidvec/fulla/blob/master/libs/common/src/config/ConfigManager.cc#L152-L190)
 - [ConfigManager.cc:312-401](https://github.com/voidvec/fulla/blob/master/libs/common/src/config/ConfigManager.cc#L312-L401)
 - [ConfigTypes.h:20-44](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigTypes.h#L20-L44)
-- [configuration-guide.md:18-27](https://github.com/voidvec/fulla/blob/master/docs/backend/configuration-guide.md#L18-L27)
+- [configuration-guide.md:18-27](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md#L18-L27)
 
 ## 详细组件分析
 
@@ -288,4 +288,4 @@ fulla::common 的配置管理模块提供了稳健的 JSON 配置加载、环境
 - [main.cc:75-95](https://github.com/voidvec/fulla/blob/master/apps/server/src/main.cc#L75-L95)
 - [EnvConfigTest.cc:41-82](https://github.com/voidvec/fulla/blob/master/tests/unit/config/EnvConfigTest.cc#L41-L82)
 - [ConfigTest.cc:39-63](https://github.com/voidvec/fulla/blob/master/tests/unit/config/ConfigTest.cc#L39-L63)
-- [configuration-guide.md:1-27](https://github.com/voidvec/fulla/blob/master/docs/backend/configuration-guide.md#L1-L27)
+- [configuration-guide.md:1-27](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md#L1-L27)

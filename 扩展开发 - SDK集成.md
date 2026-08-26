@@ -3,8 +3,8 @@
 <cite>
 **本文引用的文件**
 - [README.md](https://github.com/voidvec/fulla/blob/master/README.md)
-- [sdk-integration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-integration-guide.md)
-- [sdk-runtime-contract.md](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-runtime-contract.md)
+- [sdk-integration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-integration-guide.md)
+- [sdk-runtime-contract.md](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-runtime-contract.md)
 - [CMakeLists.txt（根）](https://github.com/voidvec/fulla/blob/master/CMakeLists.txt)
 - [FullaPackage.cmake](https://github.com/voidvec/fulla/blob/master/cmake/FullaPackage.cmake)
 - [Version.cmake](https://github.com/voidvec/fulla/blob/master/cmake/Version.cmake)
@@ -127,7 +127,7 @@ Drogon-->>App : HTTP 响应
 - 版本兼容：SameMajorVersion，可通过 major 锁定
 
 章节来源
-- [sdk-integration-guide.md:25-71](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-integration-guide.md#L25-L71)
+- [sdk-integration-guide.md:25-71](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-integration-guide.md#L25-L71)
 - [CMakeLists.txt（根）:128-170](https://github.com/voidvec/fulla/blob/master/CMakeLists.txt#L128-L170)
 
 ### 第三方主机集成示例（最小引擎消费）
@@ -214,7 +214,7 @@ API-->>Host : GET /oauth2/authorize -> 重定向/登录
 - 运行时参数：数据库/缓存连接、迁移开关、签发者地址、令牌 TTL 等
 
 章节来源
-- [sdk-integration-guide.md:80-100](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-integration-guide.md#L80-L100)
+- [sdk-integration-guide.md:80-100](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-integration-guide.md#L80-L100)
 - [CMakeLists.txt（根）:33-55](https://github.com/voidvec/fulla/blob/master/CMakeLists.txt#L33-L55)
 
 ### 错误处理与最佳实践
@@ -229,16 +229,16 @@ API-->>Host : GET /oauth2/authorize -> 重定向/登录
   - 服务对象持有 shared_ptr 仓储句柄；异步续体捕获 self，避免悬垂引用
 
 章节来源
-- [sdk-runtime-contract.md:12-47](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-runtime-contract.md#L12-L47)
+- [sdk-runtime-contract.md:12-47](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-runtime-contract.md#L12-L47)
 
 ### 版本兼容性与升级指导
 - v1.x 承诺源码级 SemVer（公共头 include/fulla/**），不承诺二进制 ABI
 - 跨编译器/STL 混用预编译二进制不在支持范围；建议源码集成
-- 弃用流程：[[deprecated]] 标注 + 至少一个 minor 周期过渡后方可移除
+- 弃用流程：`[[deprecated]]` 标注 + 至少一个 minor 周期过渡后方可移除
 - 版本来源：单一事实源 cmake/Version.cmake，CI 强制一致性
 
 章节来源
-- [sdk-runtime-contract.md:24-31](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-runtime-contract.md#L24-L31)
+- [sdk-runtime-contract.md:24-31](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-runtime-contract.md#L24-L31)
 - [Version.cmake:1-14](https://github.com/voidvec/fulla/blob/master/cmake/Version.cmake#L1-L14)
 
 ## 依赖分析
@@ -288,7 +288,7 @@ C --> G
 
 章节来源
 - [full-stack-host 示例 main.cc:82-197](https://github.com/voidvec/fulla/blob/master/examples/full-stack-host/src/main.cc#L82-L197)
-- [sdk-runtime-contract.md:33-47](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-runtime-contract.md#L33-L47)
+- [sdk-runtime-contract.md:33-47](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-runtime-contract.md#L33-L47)
 
 ## 结论
 Fulla SDK 提供了清晰的层次化设计与稳定的源码级 API 契约，支持通过 find_package 灵活集成。最小引擎消费示例证明了在无 Drogon 的情况下也能运行授权码流程核心步骤；全栈宿主示例则展示了如何复用产品栈快速搭建 HTTP 服务。遵循线程模型、异常安全约定与配置最佳实践，可在现有 C++ 应用中安全、高效地嵌入 Fulla。
@@ -311,6 +311,6 @@ Fulla SDK 提供了清晰的层次化设计与稳定的源码级 API 契约，�
   - 全栈宿主：运行 full-stack-host 冒烟测试
 
 章节来源
-- [sdk-integration-guide.md:35-71](https://github.com/voidvec/fulla/blob/master/docs/backend/sdk-integration-guide.md#L35-L71)
+- [sdk-integration-guide.md:35-71](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-integration-guide.md#L35-L71)
 - [third-party-host 示例 CMakeLists.txt:32-38](https://github.com/voidvec/fulla/blob/master/examples/third-party-host/CMakeLists.txt#L32-L38)
 - [full-stack-host 示例 CMakeLists.txt:28-67](https://github.com/voidvec/fulla/blob/master/examples/full-stack-host/CMakeLists.txt#L28-L67)

@@ -18,8 +18,8 @@
 - [IdentityService.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/IdentityService.cc)
 - [AuthorizationServiceTest.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/test/AuthorizationServiceTest.cc)
 - [AdminRoleScopeApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminRoleScopeApiHttpTest.cc)
-- [oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md)
-- [oauth-oidc-compliance-audit.md](https://github.com/voidvec/fulla/blob/master/docs/productization-evolution/oauth-oidc-compliance-audit.md)
+- [oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md)
+- [oauth-oidc-compliance-audit.md](https://fulla.dev/docs/intro)
 </cite>
 
 ## 目录
@@ -283,8 +283,8 @@ F -- 是 --> OK["Valid"]
 - 注意：当前实现中 userinfo 端点不强制校验 openid 范围，任何有效 access token 均可访问，审计文档指出该行为与 OIDC 推荐实践存在偏差
 
 章节来源
-- [oidc-guide.md:1-70](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L1-L70)
-- [oauth-oidc-compliance-audit.md:336-348](https://github.com/voidvec/fulla/blob/master/docs/productization-evolution/oauth-oidc-compliance-audit.md#L336-L348)
+- [oidc-guide.md:1-70](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L1-L70)
+- [oauth-oidc-compliance-audit.md:336-348](https://fulla.dev/docs/intro)
 - [TokenEndpointController.cc:1436-1467](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/TokenEndpointController.cc#L1436-L1467)
 
 ### 范围配置示例与管理界面
@@ -389,6 +389,6 @@ ENG --> CL["Client.allowsScope()"]
 - 注意：userinfo 端点当前不强制校验 openid 范围
 
 章节来源
-- [oidc-guide.md:54-70](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L54-L70)
-- [oauth-oidc-compliance-audit.md:336-348](https://github.com/voidvec/fulla/blob/master/docs/productization-evolution/oauth-oidc-compliance-audit.md#L336-L348)
+- [oidc-guide.md:54-70](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L54-L70)
+- [oauth-oidc-compliance-audit.md:336-348](https://fulla.dev/docs/intro)
 - [TokenEndpointController.cc:1436-1467](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/TokenEndpointController.cc#L1436-L1467)

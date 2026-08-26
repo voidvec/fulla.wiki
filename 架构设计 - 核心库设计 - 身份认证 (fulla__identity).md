@@ -20,7 +20,7 @@
 - [TokenEndpointController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/TokenEndpointController.cc)
 - [UserSelfServiceController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/UserSelfServiceController.cc)
 - [openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
-- [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md)
+- [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md)
 </cite>
 
 ## 目录
@@ -217,11 +217,11 @@ Permissions "1" -- "*" RolePermissions : "被赋予"
 
 图示来源
 - [V005__rbac_schema.sql:1-59](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql#L1-L59)
-- [rbac-guide.md:1-83](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L1-L83)
+- [rbac-guide.md:1-83](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L1-L83)
 
 章节来源
 - [V005__rbac_schema.sql:1-59](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql#L1-L59)
-- [rbac-guide.md:1-83](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L1-L83)
+- [rbac-guide.md:1-83](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L1-L83)
 
 ### 社交登录集成（Google、WeChat、GitHub）
 - 统一抽象：通过 IOAuthHttpClient 端口封装出站 HTTP（表单 POST 换 token、带 Bearer 的 GET 拉取用户信息）。

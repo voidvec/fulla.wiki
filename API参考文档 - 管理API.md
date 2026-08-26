@@ -22,7 +22,7 @@
 - [tests/integration/admin/AdminRoleScopeApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminRoleScopeApiHttpTest.cc)
 - [tests/integration/admin/AdminAuditApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminAuditApiHttpTest.cc)
 - [tests/integration/admin/AdminTokenApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminTokenApiHttpTest.cc)
-- [docs/history/PRD/production_hardening_p1_tasks.md](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/production_hardening_p1_tasks.md)
+- [docs/history/PRD/production_hardening_p1_tasks.md](https://fulla.dev/docs/intro)
 </cite>
 
 ## 目录
@@ -119,7 +119,7 @@ end
 ```
 
 图表来源
-- [docs/history/PRD/production_hardening_p1_tasks.md:478-485](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/production_hardening_p1_tasks.md#L478-L485)
+- [docs/history/PRD/production_hardening_p1_tasks.md:478-485](https://fulla.dev/docs/intro)
 - [apps/server/openapi.yaml:27-35](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L27-L35)
 
 ## 详细组件分析
@@ -312,7 +312,7 @@ AuditController --> AuditService : "调用"
 - [libs/drogon/include/fulla/drogon/controllers/AuditController.h:16-39](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/AuditController.h#L16-L39)
 
 章节来源
-- [docs/history/PRD/production_hardening_p1_tasks.md:478-485](https://github.com/voidvec/fulla/blob/master/docs/history/PRD/production_hardening_p1_tasks.md#L478-L485)
+- [docs/history/PRD/production_hardening_p1_tasks.md:478-485](https://fulla.dev/docs/intro)
 
 ## 性能考虑
 - 列表接口普遍支持分页，建议合理设置 page/page_size 以避免大结果集。

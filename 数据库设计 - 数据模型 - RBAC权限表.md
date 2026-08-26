@@ -5,8 +5,8 @@
 - [V005__rbac_schema.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql)
 - [V006__oauth2_scopes.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql)
 - [V017__multi_tenant.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V017__multi_tenant.sql)
-- [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md)
-- [data-persistence.md](https://github.com/voidvec/fulla/blob/master/docs/backend/data-persistence.md)
+- [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md)
+- [data-persistence.md](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md)
 - [RoleScopeAdminController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/RoleScopeAdminController.cc)
 - [AuthorizationService.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/AuthorizationService.cc)
 - [OAuth2Plugin.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/plugin/OAuth2Plugin.cc)
@@ -264,10 +264,10 @@ Forbidden --> End
 ```
 
 图表来源
-- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L41-L69)
+- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L41-L69)
 
 章节来源
-- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L41-L69)
+- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L41-L69)
 
 ### 权限矩阵表示
 以下为简化示例，展示角色与权限的对应关系（实际以数据库为准）：
@@ -335,11 +335,11 @@ ReturnDB --> End
 ```
 
 图表来源
-- [data-persistence.md:94-189](https://github.com/voidvec/fulla/blob/master/docs/backend/data-persistence.md#L94-L189)
+- [data-persistence.md:94-189](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md#L94-L189)
 - [V005__rbac_schema.sql:31-34](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql#L31-L34)
 
 章节来源
-- [data-persistence.md:94-189](https://github.com/voidvec/fulla/blob/master/docs/backend/data-persistence.md#L94-L189)
+- [data-persistence.md:94-189](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md#L94-L189)
 - [V005__rbac_schema.sql:31-34](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql#L31-L34)
 
 ## 故障排查指南
@@ -354,7 +354,7 @@ ReturnDB --> End
   - 考虑引入应用层缓存以减少数据库负载。
 
 章节来源
-- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/backend/rbac-guide.md#L41-L69)
+- [rbac-guide.md:41-69](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md#L41-L69)
 - [V006__oauth2_scopes.sql:1-55](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql#L1-L55)
 - [V005__rbac_schema.sql:31-34](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql#L31-L34)
 

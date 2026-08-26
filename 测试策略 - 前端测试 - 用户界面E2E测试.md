@@ -13,7 +13,7 @@
 - [frontends/admin/tests/e2e/auth.spec.ts](https://github.com/voidvec/fulla/blob/master/frontends/admin/tests/e2e/auth.spec.ts)
 - [frontends/admin/tests/e2e/helpers/mock-api.ts](https://github.com/voidvec/fulla/blob/master/frontends/admin/tests/e2e/helpers/mock-api.ts)
 - [frontends/user/package.json](https://github.com/voidvec/fulla/blob/master/frontends/user/package.json)
-- [docs/frontend/test-cases.md](https://github.com/voidvec/fulla/blob/master/docs/frontend/test-cases.md)
+- [docs/frontend/test-cases.md](https://github.com/voidvec/fulla/blob/master/docs/contribute/user-frontend-test-cases.md)
 </cite>
 
 ## 目录
@@ -332,4 +332,4 @@ AdminAuth["admin auth.spec.ts"] --> AdminMock["admin helpers/mock-api.ts"]
 - 登录注册、密码重置、MFA、OAuth回调、账户管理等场景的详细用例清单与优先级，可参考文档中的测试用例表，用于指导新增或完善用例
 
 章节来源
-- [docs/frontend/test-cases.md:1-286](https://github.com/voidvec/fulla/blob/master/docs/frontend/test-cases.md#L1-L286)
+- [docs/frontend/test-cases.md:1-286](https://github.com/voidvec/fulla/blob/master/docs/contribute/user-frontend-test-cases.md#L1-L286)

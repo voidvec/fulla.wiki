@@ -4,8 +4,8 @@
 **本文引用的文件**
 - [apps/server/docs/api/openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
 - [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)
-- [docs/backend/api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md)
-- [docs/backend/oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md)
+- [docs/backend/api-reference.md](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md)
+- [docs/backend/oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md)
 - [libs/drogon/include/fulla/drogon/AuthService.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/AuthService.h)
 - [libs/drogon/src/AuthService.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/AuthService.cc)
 - [apps/server/src/bootstrap/ControllerRegistration.cc](https://github.com/voidvec/fulla/blob/master/apps/server/src/bootstrap/ControllerRegistration.cc)
@@ -101,8 +101,8 @@ OIDC-->>FE : access_token/id_token/refresh_token
 
 图表来源
 - [libs/drogon/src/AuthService.cc:16-191](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/AuthService.cc#L16-L191)
-- [docs/backend/api-reference.md:20-111](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L20-L111)
-- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L5-L27)
+- [docs/backend/api-reference.md:20-111](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L20-L111)
+- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L5-L27)
 
 ## 详细组件分析
 
@@ -144,11 +144,11 @@ Conflict --> |否| Done
 ```
 
 图表来源
-- [docs/backend/api-reference.md:175-195](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L175-L195)
+- [docs/backend/api-reference.md:175-195](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L175-L195)
 - [libs/drogon/src/AuthService.cc:193-315](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/AuthService.cc#L193-L315)
 
 章节来源
-- [docs/backend/api-reference.md:175-195](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L175-L195)
+- [docs/backend/api-reference.md:175-195](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L175-L195)
 - [libs/drogon/src/AuthService.cc:193-315](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/AuthService.cc#L193-L315)
 
 ### 用户登录 /oauth2/login（内部表单登录）
@@ -180,7 +180,7 @@ API-->>FE : 建立会话/重定向
 - [libs/drogon/src/AuthService.cc:16-191](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/AuthService.cc#L16-L191)
 
 章节来源
-- [docs/backend/api-reference.md:150-160](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L150-L160)
+- [docs/backend/api-reference.md:150-160](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L150-L160)
 - [libs/drogon/src/AuthService.cc:16-191](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/AuthService.cc#L16-L191)
 
 ### 登出 /api/logout（会话注销）
@@ -222,13 +222,13 @@ UserInfo-->>Client : {sub, name, email, ...}
 ```
 
 图表来源
-- [docs/backend/api-reference.md:20-145](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L20-L145)
-- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L5-L27)
+- [docs/backend/api-reference.md:20-145](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L20-L145)
+- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L5-L27)
 - [apps/server/openapi.yaml:41-72](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L41-L72)
 
 章节来源
-- [docs/backend/api-reference.md:20-145](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L20-L145)
-- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L5-L27)
+- [docs/backend/api-reference.md:20-145](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L20-L145)
+- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L5-L27)
 - [apps/server/openapi.yaml:41-72](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L41-L72)
 
 ### 错误处理与统一错误信封
@@ -243,7 +243,7 @@ UserInfo-->>Client : {sub, name, email, ...}
 
 章节来源
 - [apps/server/docs/api/openapi.json:6-55](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L6-L55)
-- [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L213-L281)
+- [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L213-L281)
 
 ### 前端集成示例与最佳实践
 - 用户端登录/注册页面
@@ -323,8 +323,8 @@ Reset --> Plugin
   - 使用JWKS获取公钥，验证id_token签名与claims（iss/aud/exp/nonce）
 
 章节来源
-- [docs/backend/api-reference.md:175-111](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L175-L111)
-- [docs/backend/oidc-guide.md:72-90](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L72-L90)
+- [docs/backend/api-reference.md:111-175](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L111-L175)
+- [docs/backend/oidc-guide.md:72-90](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L72-L90)
 - [apps/server/openapi.yaml:27-35](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L27-L35)
 
 ## 故障排查指南
@@ -340,7 +340,7 @@ Reset --> Plugin
 
 章节来源
 - [apps/server/docs/api/openapi.json:6-55](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L6-L55)
-- [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L213-L281)
+- [docs/backend/api-reference.md:213-281](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L213-L281)
 
 ## 结论
 本项目提供了完整的用户认证能力：注册、登录、会话管理与OAuth2/OIDC令牌流程。通过统一的错误信封、严格的密码安全策略、速率限制与CSRF防护，保障了系统的安全性与稳定性。前端集成清晰，便于快速落地。建议在生产环境严格配置安全头、合理设置限流阈值，并定期轮换密钥与审查审计日志。
@@ -356,6 +356,6 @@ Reset --> Plugin
   - JWKS：GET /.well-known/jwks.json
 
 章节来源
-- [docs/backend/api-reference.md:20-145](https://github.com/voidvec/fulla/blob/master/docs/backend/api-reference.md#L20-L145)
-- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L5-L27)
+- [docs/backend/api-reference.md:20-145](https://github.com/voidvec/fulla/blob/master/docs/domains/api-reference.md#L20-L145)
+- [docs/backend/oidc-guide.md:5-27](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L5-L27)
 - [apps/server/openapi.yaml:41-72](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L41-L72)

@@ -3,7 +3,7 @@
 <cite>
 **本文引用的文件**
 - [SessionController.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/SessionController.h)
-- [SessionController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SesssionController.cc)
+- [SessionController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc)
 - [SessionManager.h](https://github.com/voidvec/fulla/blob/master/libs/identity/include/fulla/identity/SessionManager.h)
 - [SessionManager.cc](https://github.com/voidvec/fulla/blob/master/libs/identity/src/session/SessionManager.cc)
 - [OAuth2Plugin.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/plugin/OAuth2Plugin.cc)
@@ -58,7 +58,7 @@ FE -.->|Bearer/Refresh| CTRL
 
 章节来源
 - [SessionController.h:32-69](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/SessionController.h#L32-L69)
-- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SesssionController.cc#L1-L200)
+- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L1-L200)
 - [SessionManager.h:76-120](https://github.com/voidvec/fulla/blob/master/libs/identity/include/fulla/identity/SessionManager.h#L76-L120)
 - [SessionManager.cc:12-48](https://github.com/voidvec/fulla/blob/master/libs/identity/src/session/SessionManager.cc#L12-L48)
 - [OAuth2Plugin.cc:312-337](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/plugin/OAuth2Plugin.cc#L312-L337)
@@ -110,7 +110,7 @@ end
 ```
 
 图表来源
-- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SesssionController.cc#L1-L200)
+- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L1-L200)
 - [SessionManager.cc:12-48](https://github.com/voidvec/fulla/blob/master/libs/identity/src/session/SessionManager.cc#L12-L48)
 - [RedisTokenRepository.cc:153-224](https://github.com/voidvec/fulla/blob/master/libs/storage-redis/src/RedisTokenRepository.cc#L153-L224)
 - [PostgresTokenRepository.cc:437-470](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresTokenRepository.cc#L437-L470)
@@ -145,11 +145,11 @@ Notify --> End
 
 图表来源
 - [SessionController.h:32-69](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/SessionController.h#L32-L69)
-- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SesssionController.cc#L1-L200)
+- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L1-L200)
 
 章节来源
 - [SessionController.h:32-69](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/SessionController.h#L32-L69)
-- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SesssionController.cc#L1-L200)
+- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L1-L200)
 
 ### 会话管理器（SessionManager）
 - 职责：纯策略决策（邮箱验证优先于MFA）与登出时的回退通知转发。
@@ -344,7 +344,7 @@ FE["前端"] --> SC
 
 章节来源
 - [SessionController.h:32-69](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/SessionController.h#L32-L69)
-- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SesssionController.cc#L1-L200)
+- [SessionController.cc:1-200](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L1-L200)
 - [auth.ts:145-185](https://github.com/voidvec/fulla/blob/master/frontends/admin/src/stores/auth.ts#L145-L185)
 - [security.spec.ts:120-144](https://github.com/voidvec/fulla/blob/master/frontends/admin/tests/e2e/security.spec.ts#L120-L144)
 - [PostgresTokenRepository.cc:437-470](https://github.com/voidvec/fulla/blob/master/libs/storage-postgres/src/PostgresTokenRepository.cc#L437-L470)

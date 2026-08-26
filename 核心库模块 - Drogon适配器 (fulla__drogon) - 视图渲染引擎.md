@@ -56,7 +56,7 @@ F --> G["HTTP 响应返回HTML"]
 
 ## 核心组件
 - 视图模板
-  - login.csp：使用 [[key]] 形式的占位符，承载 OAuth2 授权码流程所需参数（client_id、redirect_uri、scope、state、response_type、code_challenge、code_challenge_method、nonce），并通过隐藏表单字段回传至后端。
+  - login.csp：使用 `[[key]]` 形式的占位符，承载 OAuth2 授权码流程所需参数（client_id、redirect_uri、scope、state、response_type、code_challenge、code_challenge_method、nonce），并通过隐藏表单字段回传至后端。
   - consent.csp：使用 <? key ?> 形式的数据绑定，展示客户端ID、用户ID、请求范围等信息，并提供“授权/拒绝”两个提交入口。
 - 控制器渲染
   - SessionController::showLoginPage 从请求参数中提取 OAuth2 上下文，构造 DrTemplateData，调用 newHttpViewResponse("login", data) 渲染 login.csp。
@@ -104,7 +104,7 @@ C-->>U : 200 OK + HTML
 
 ### 模板语法与数据绑定
 - login.csp
-  - 使用 [[key]] 占位符进行数据绑定，例如 client_id、redirect_uri、scope、state、response_type、code_challenge、code_challenge_method、nonce、frontend_register_url。
+  - 使用 `[[key]]` 占位符进行数据绑定，例如 client_id、redirect_uri、scope、state、response_type、code_challenge、code_challenge_method、nonce、frontend_register_url。
   - 通过隐藏表单字段将 OAuth2 参数回传给 /oauth2/login，确保授权码流程参数跨轮次一致。
 - consent.csp
   - 使用 <? key ?> 占位符进行数据绑定，展示 client_id、user_id、requested_scope、redirect_uri、state 等。
@@ -254,7 +254,7 @@ Fulla 的视图渲染系统基于 Drogon 的 .csp 模板与 DrTemplateData，实
 
 ## 附录
 - 模板语法参考
-  - login.csp：[[key]] 占位符
+  - login.csp：`[[key]]` 占位符
   - consent.csp：<? key ?> 占位符
 - 构建命令
   - drogon_create_views：将 views 目录下的模板编译为 C++ 源码

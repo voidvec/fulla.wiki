@@ -12,7 +12,7 @@
 - [deploy/observability/prometheus.yml](https://github.com/voidvec/fulla/blob/master/deploy/observability/prometheus.yml)
 - [scripts/backend/build.sh](https://github.com/voidvec/fulla/blob/master/scripts/backend/build.sh)
 - [scripts/generate-jwt-keys.sh](https://github.com/voidvec/fulla/blob/master/scripts/generate-jwt-keys.sh)
-- [docs/backend/docker-deployment.md](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md)
+- [docs/backend/docker-deployment.md](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md)
 - [tests/integration/controllers/HealthEndpointHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/controllers/HealthEndpointHttpTest.cc)
 </cite>
 
@@ -308,7 +308,7 @@ PM["Prometheus"] --> BE
 - [deploy/docker/Dockerfile:44-46](https://github.com/voidvec/fulla/blob/master/deploy/docker/Dockerfile#L44-L46)
 - [deploy/docker/docker-compose.prod.yml:49-88](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L49-L88)
 - [deploy/nginx/nginx.conf:17-27](https://github.com/voidvec/fulla/blob/master/deploy/nginx/nginx.conf#L17-L27)
-- [docs/backend/docker-deployment.md:197-200](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md#L197-L200)
+- [docs/backend/docker-deployment.md:197-200](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md#L197-L200)
 
 ## 故障排查指南
 - 启动失败：
@@ -331,7 +331,7 @@ PM["Prometheus"] --> BE
 - [deploy/env/docker.env.example:8-23](https://github.com/voidvec/fulla/blob/master/deploy/env/docker.env.example#L8-L23)
 - [deploy/docker/docker-compose.prod.yml:141-169](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L141-L169)
 - [deploy/docker/docker-compose.prod.yml:199-211](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L199-L211)
-- [docs/backend/docker-deployment.md:139-153](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md#L139-L153)
+- [docs/backend/docker-deployment.md:139-153](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md#L139-L153)
 
 ## 结论
 Fulla的Docker部署方案采用多阶段构建与Compose编排，兼顾开发效率与生产稳定性。通过环境变量与密钥管理实现灵活配置，配合健康检查与监控保障可观测性。按本指南操作，可在本地快速验证，在生产中安全、可控地发布与运维。
@@ -348,6 +348,6 @@ Fulla的Docker部署方案采用多阶段构建与Compose编排，兼顾开发�
   - 使用scripts/generate-jwt-keys.sh生成RSA密钥对，并将私钥路径配置为FULLA_JWT_KEY_PATH。
 
 章节来源
-- [docs/backend/docker-deployment.md:49-71](https://github.com/voidvec/fulla/blob/master/docs/backend/docker-deployment.md#L49-L71)
+- [docs/backend/docker-deployment.md:49-71](https://github.com/voidvec/fulla/blob/master/docs/operate/docker-deployment.md#L49-L71)
 - [deploy/docker/docker-compose.prod.yml:1-10](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L1-L10)
 - [scripts/generate-jwt-keys.sh:1-26](https://github.com/voidvec/fulla/blob/master/scripts/generate-jwt-keys.sh#L1-L26)

@@ -13,8 +13,8 @@
 - [V008__refresh_token_family.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V008__refresh_token_family.sql)
 - [DiscoveryController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/DiscoveryController.cc)
 - [openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
-- [oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md)
-- [security-checklist.md](https://github.com/voidvec/fulla/blob/master/docs/ops/security-checklist.md)
+- [oidc-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md)
+- [security-checklist.md](https://github.com/voidvec/fulla/blob/master/docs/architecture/security-architecture.md)
 - [SessionController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc)
 - [OAuth2Plugin.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/plugin/OAuth2Plugin.h)
 - [CryptoUtils.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/utils/CryptoUtils.h)
@@ -97,8 +97,8 @@ Checklist --> SessionCtrl
 - [ICryptoProvider.h:53-101](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/ports/ICryptoProvider.h#L53-L101)
 - [DiscoveryController.cc:38-71](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/DiscoveryController.cc#L38-L71)
 - [openapi.json:60-115](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L60-L115)
-- [oidc-guide.md:1-97](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L1-L97)
-- [security-checklist.md:1-202](https://github.com/voidvec/fulla/blob/master/docs/ops/security-checklist.md#L1-L202)
+- [oidc-guide.md:1-97](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L1-L97)
+- [security-checklist.md:1-202](https://github.com/voidvec/fulla/blob/master/docs/architecture/security-architecture.md#L1-L202)
 
 章节来源
 - [SessionController.cc:267-874](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L267-L874)
@@ -373,13 +373,13 @@ Keys --> Verify["验证id_token签名"]
 - [DiscoveryController.cc:38-71](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/DiscoveryController.cc#L38-L71)
 - [JwkManager.cc:331-353](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/jwk/JwkManager.cc#L331-L353)
 - [openapi.json:81-115](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L81-L115)
-- [oidc-guide.md:1-97](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L1-L97)
+- [oidc-guide.md:1-97](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L1-L97)
 
 章节来源
 - [DiscoveryController.cc:38-71](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/DiscoveryController.cc#L38-L71)
 - [JwkManager.cc:331-353](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/jwk/JwkManager.cc#L331-L353)
 - [openapi.json:81-115](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L81-L115)
-- [oidc-guide.md:1-97](https://github.com/voidvec/fulla/blob/master/docs/backend/oidc-guide.md#L1-L97)
+- [oidc-guide.md:1-97](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L1-L97)
 
 ## 依赖关系分析
 - PKCE模块依赖ICryptoProvider进行哈希与编码，保证算法可替换。
@@ -468,4 +468,4 @@ Fulla在OAuth2/OIDC安全方面实现了：
   - 启用Pre-commit Hook防止意外提交敏感文件。
 
 章节来源
-- [security-checklist.md:1-202](https://github.com/voidvec/fulla/blob/master/docs/ops/security-checklist.md#L1-L202)
+- [security-checklist.md:1-202](https://github.com/voidvec/fulla/blob/master/docs/architecture/security-architecture.md#L1-L202)
