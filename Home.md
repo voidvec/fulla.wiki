@@ -3,10 +3,10 @@
 > 高性能 C++ 开源 IAM 核心 —— 中文 wiki
 > （由仓库 wiki 工具导出快照转换生成；页面内 `github.com` 链接指向源码位置）
 
-> 📖 **官方文档站已上线：[fulla.dev](https://fulla.dev)** ——
+> 📖 **官方文档站已上线：[fulla.dev](https://fulla.dev)**（[中文版](https://fulla.dev/zh-CN)）——
 > 架构、API、部署、运维的权威与最新内容都在文档站（随仓库持续更新）。
 > 本 wiki 是中文快照镜像，用于浏览历史细节与源码级索引；两处内容不一致时以
-> [fulla.dev](https://fulla.dev)（仓库 `docs/` 目录）为准。
+> [fulla.dev](https://fulla.dev/zh-CN)（仓库 `docs/` 英文正本 + 中文译本）为准。
 
 ## 快速入口
 
