@@ -129,11 +129,12 @@ CTR-->>FE : authenticated=true + user_id + sign_count
   - POST /oauth2/webauthn/authenticate/begin：无需登录，返回认证选项。
   - POST /oauth2/webauthn/authenticate/finish：无需登录，完成认证并返回用户标识与 sign_count。
   - GET /api/me/webauthn/credentials：需要已登录，列出用户已注册的凭据。
+  - DELETE /api/me/webauthn/credentials/{credentialId}（v1.5.0）：删除指定 passkey；删除谓词绑定所有权（user_id AND credential_id），外来与未知 id 同答通用 404；审计事件 `webauthn_credential_deleted`。
 - 关键行为
   - 挑战生成：优先使用注入的 WebAuthnService 生成挑战，否则回退到本地随机数生成。
-  - 会话存储：将 challenge 写入会话，用于后续校验（当前实现中 registerFinish/authenticateFinish 未再读取校验，仅作为历史兼容路径）。
-  - RP 配置：从自定义配置读取 rp_id/rp_name，默认值分别为 localhost/OAuth2 Server。
-  - 错误处理：统一通过 ErrorResponder 输出结构化错误信封。
+  - **真实签名验证（v1.1.0 起）**：注册与认证 finish 执行 W3C WebAuthn Level 2 验证（ES256、fmt="none"）；challenge 绑定 300s TTL 且无条件一次性消费；UV 必需；signCount 克隆检测为原子 CAS；crossOrigin=true 断言被拒绝；旧请求体契约（`{credential_id, public_key}` 注册 / 裸 credential_id 登录）被拒绝。V028 迁移清空过存量未验证凭据（需重新注册）。
+  - RP 配置：从自定义配置读取 rp_id/rp_name；**`webauthn.rp_origins` 为必需配置键**（缺失时 finish 端点 fail-closed）；展示名默认 `Fulla`（v1.3.1）；生产环境经 `FULLA_WEBAUTHN_RP_ID` / `FULLA_WEBAUTHN_RP_NAME` / `FULLA_WEBAUTHN_RP_ORIGINS` 环境变量传入 docker 部署（v1.3.2 起真正生效，空 `rp_origins` 保持 fail-closed）。
+  - 错误处理：统一通过 ErrorResponder 输出结构化错误信封；新增错误码 `WEBAUTHN_INVALID_ATTESTATION`（3015）、`WEBAUTHN_CHALLENGE_MISMATCH`（3016）。
   - 审计日志：注册成功与认证成功均记录审计事件。
 
 ```mermaid

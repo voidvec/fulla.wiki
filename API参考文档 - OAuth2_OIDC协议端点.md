@@ -131,8 +131,9 @@ Token-->>Client : JSON 用户信息
   - redirect_uri（必须与注册一致）
   - scope（至少 openid）
   - state（防 CSRF）
-  - code_challenge、code_challenge_method（S256 或 plain；公共客户端强制 S256）
-  - nonce（OIDC 可选，用于 id_token）
+  - code_challenge、code_challenge_method（**仅 S256**，v1.5.0 起 plain 被拒绝、省略方法不再默认 plain；v1.6.0 移除 `auth.allow_pkce_plain` 逃生阀）
+  - nonce（OIDC 可选，用于 id_token；v1.2.0 起真正持久化并在 id_token 回显）
+  - org_id（v1.4.0 起可选的组织上下文提示，数字 id 或 slug，经组织上下文门校验；带 `org` scope 的令牌携带 `org_ctx` 声明）
 - 响应
   - 成功：302 重定向至 redirect_uri?code=...&state=...
   - 失败：返回标准 OAuth2 错误 JSON（如 invalid_request），并附带 error_description
@@ -182,7 +183,7 @@ Redirect --> End
   - 失败：标准 OAuth2 错误 JSON（invalid_grant、invalid_client、invalid_request 等）
 - 安全要点
   - 严格校验 redirect_uri
-  - PKCE 校验（S256 优先）
+  - PKCE 校验（仅 S256，v1.5.0 起）
   - 仅机密客户端使用 client_credentials
   - 审计与指标上报
 
@@ -222,8 +223,12 @@ T-->>C : JSON 响应
 ### 用户信息端点 /oauth2/userinfo
 - 方法：GET
 - 用途：获取当前授权用户的身份信息（OpenID Connect）
-- 认证：Bearer access_token（由过滤器 OAuth2AuthFilter 校验）
+- 认证：Bearer access_token（由过滤器 OAuth2AuthFilter 校验；URL 查询串携带 Bearer 按 RFC 9700 拒绝，v1.2.0）
 - 响应：JSON 用户信息（包含 sub、email、profile 等，取决于 scope）
+  - **声明按 scope 门控（v1.5.0，OIDC Core §5.4）**：`name` / `preferred_username` / `picture` 需 `profile` scope；`email` / `email_verified` 需 `email` scope；仅 `sub` 无条件返回
+  - **`sub` 统一为 UUID `public_sub`**（v1.5.0 硬切割，此前登录路径为 UUID、静默/同意路径为数字内部 id）
+  - 遗留非标准 `username` 键已于 v1.6.0 移除，读该键的 RP 改用 `preferred_username`
+  - 带 `org` scope 的令牌：每次请求复核组织成员资格（v1.4.0）
 - 错误：401 无效/过期令牌，404 用户不存在
 
 ```mermaid
@@ -268,9 +273,29 @@ U-->>C : JSON 用户信息
 - [docs/backend/oidc-guide.md:29-52](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L29-L52)
 
 ### 其他协议端点（令牌端点内）
-- /oauth2/introspect（RFC 7662）：查询访问令牌状态
-- /oauth2/revoke（RFC 7009）：撤销访问令牌
+- /oauth2/introspect（RFC 7662）：查询访问令牌状态（v1.5.0 起 `aud` 有值；组织上下文令牌暴露 `org_id`，为令牌事实而非实时成员资格）
+- /oauth2/revoke（RFC 7009）：撤销访问令牌（v1.2.0 起级联杀死整个刷新轮换族）
 - 注意：这些端点走“客户端认证”而非“用户访问令牌”，因此未挂载用户态过滤器
+
+### v1.4.0–v1.6.0 增补的协议端点
+
+- **GET /oauth2/authorize-context?client_id=**（v1.5.0）：公开端点，返回客户端展示名
+  （仅活跃客户端；一切失败降级为原始 client id）。登录屏 "Continue to {app}" 与同意屏的
+  应用名渲染均由它供给。
+- **POST /oauth2/register**（RFC 7591 动态客户端注册，管理员门控，v1.4.0）：
+  请求体接受 client_name、redirect_uris、token_endpoint_auth_method、grant_types、
+  post_logout_redirect_uris 等；201 返回生成的 client_id / client_secret（机密客户端）。
+  v1.6.0 起写入正式文档并在管理控制台提供 "Register (RFC 7591)" 表单
+  （PUBLIC 客户端认证方式锁定 `none`）。审计事件复用 `client_registered`。
+- **GET /oauth2/end_session 的登出重定向语义**（v1.5.0，V039）：非空的
+  `post_logout_redirect_uris` 专用注册为权威（登录合法但未注册登出的 URI 被拒绝）；
+  空注册保留向登录 redirect 列表回退的旧行为。
+- **发现端点目录化**（v1.5.0）：`scopes_supported` 由 DB scope 目录供给（60s 缓存，
+  内存模式回退）——`org` 与 resource scope 族不再"已实现但未广告"；
+  `claims_supported` 对账到实际发射集（含 v1.6.0 启用的 claim_mappings 映射声明）；
+  集成测试在两个元数据端点上冻结 grants/auth-methods/PKCE/scopes/claims，漂移即 CI 失败。
+
+> 完整的版本脉络与 Breaking 迁移清单见 [[版本动态]]。
 
 **章节来源**
 - [libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h:41-63](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/TokenEndpointController.h#L41-L63)
@@ -402,7 +427,8 @@ DiscoveryController --> OAuth2Plugin : "读取元数据/JWK"
 - nonce
   - 用于 id_token 校验，防止重放攻击
 - PKCE
-  - 公共客户端强制 S256；私有客户端可使用 plain/S256
+  - v1.5.0 起授权端点**仅接受 S256**（RFC 9700 §2.1.1 方向）：`code_challenge_method=plain` 被拒绝，省略方法不再按 RFC 7636 §4.3 默认 plain
+  - code_verifier 必须与 code_challenge 匹配
 - 参考
   - OIDC 指南与 claims 说明：[oidc-guide:55-98](https://github.com/voidvec/fulla/blob/master/docs/domains/oidc-guide.md#L55-L98)
 

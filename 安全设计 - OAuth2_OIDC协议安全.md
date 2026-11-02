@@ -105,7 +105,7 @@ Checklist --> SessionCtrl
 - [openapi.json:60-115](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L60-L115)
 
 ## 核心组件
-- PKCE模块：提供code_verifier校验、S256/plain方法处理与格式校验。
+- PKCE模块：提供code_verifier校验、S256方法处理与格式校验（plain 自 v1.5.0 起在授权端点被拒绝、v1.6.0 移除 `auth.allow_pkce_plain` 逃生阀）。
 - 令牌服务：处理授权码换取令牌、刷新令牌轮换与家族化撤销。
 - JWK管理器：加载RSA私钥、签发RS256 JWT、输出JWKS。
 - 发现控制器：暴露/.well-known/openid-configuration与/.well-known/jwks.json。
@@ -140,7 +140,7 @@ Sess-->>Client : "302重定向到回调URL(code,state)"
 Client->>Tok : "POST /oauth2/token grant_type=authorization_code code=...&code_verifier=...&client_id=...&client_secret=..."
 Tok->>Repo : "消费授权码并校验redirect_uri"
 Repo-->>Tok : "返回授权码上下文(含PKCE)"
-Tok->>Tok : "校验PKCE(S256或plain)"
+Tok->>Tok : "校验PKCE(仅S256)"
 Tok->>Repo : "原子撤销刷新令牌(检测重用)"
 Repo-->>Tok : "返回旧刷新令牌或空(已撤销)"
 Tok->>Tok : "若检测到家族化重用则级联撤销"
@@ -164,25 +164,25 @@ Disc-->>Client : "JWKS响应"
 
 ### PKCE（RFC 7636）实现与安全优势
 - 实现要点
-  - 支持S256与plain两种挑战方法；S256使用SHA-256后Base64url编码。
-  - 提供code_verifier格式校验（长度43-128，字符集符合RFC）。
+  - **仅支持 S256 挑战方法**（v1.5.0 起，RFC 9700 §2.1.1 方向）：`code_challenge_method=plain` 被授权端点拒绝，省略方法不再按 RFC 7636 §4.3 默认 plain，challenge 必须显式声明 S256。
+  - S256 使用SHA-256后Base64url编码。
+  - 提供code_verifier格式校验（长度43-128，字符集符合RFC 7636 §4.2；v1.2.0 审计 P0-4 起在全部四条签发路径强制执行）。
   - 通过ICryptoProvider抽象进行哈希与编码，便于替换底层实现。
 - 安全优势
   - 防止授权码在公共客户端被中间人截获后滥用。
-  - 强制public client使用S256可避免明文传输code_verifier的风险。
+  - S256-only 使明文 code_verifier 比对从协议面上消失。
 - 关键路径
   - 计算challenge：computeCodeChallenge
   - 验证verifier：verifyCodeVerifier
-  - 值对象封装：PkceChallenge（仅允许S256/plain）
+  - 值对象封装：PkceChallenge
 
 ```mermaid
 flowchart TD
 Start(["进入PKCE验证"]) --> ReadParams["读取code_verifier与stored_challenge/method"]
 ReadParams --> Method{"method为S256?"}
 Method --> |是| Hash["SHA-256(code_verifier) -> Base64url"]
-Method --> |否| Plain["直接使用code_verifier"]
+Method --> |否(plain/省略)| Reject["拒绝请求(v1.5.0起)"]
 Hash --> Compare["比较computed_challenge与stored_challenge"]
-Plain --> Compare
 Compare --> Result{"是否匹配?"}
 Result --> |是| Pass["验证通过"]
 Result --> |否| Fail["拒绝请求"]
@@ -445,7 +445,7 @@ Disc --> OpenAPI["openapi.json"]
 
 ## 结论
 Fulla在OAuth2/OIDC安全方面实现了：
-- 完整的PKCE支持（S256/plain），有效防御授权码泄露风险。
+- 完整的PKCE支持（仅 S256，v1.5.0 起），有效防御授权码泄露风险。
 - RS256签名的JWT与标准的JWKS端点，便于客户端验证身份令牌。
 - 多方式客户端认证（Basic/Body参数），并为私钥JWT与公钥认证预留扩展空间。
 - 授权码流程强化（state、redirect_uri白名单、防重放）。

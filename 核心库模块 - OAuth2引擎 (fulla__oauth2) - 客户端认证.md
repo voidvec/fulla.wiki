@@ -62,7 +62,7 @@ E --> I["存储/令牌库"]
 
 ## 核心组件
 - PKCE 模块（Pkce）
-  - 提供 computeCodeChallenge 与 verifyCodeVerifier，支持 S256 与 plain 方法
+  - 提供 computeCodeChallenge 与 verifyCodeVerifier；协议面仅接受 S256（v1.5.0 起授权端点拒绝 plain 与省略 method，v1.6.0 移除 `auth.allow_pkce_plain` 逃生阀）
   - 提供 code_verifier/challenge 格式校验
 - 客户端服务（ClientService）
   - validateClient：委托底层客户端存储进行 client_id/client_secret 校验
@@ -122,12 +122,12 @@ end
 
 ### PKCE（Proof Key for Code Exchange）
 - 功能要点
-  - computeCodeChallenge：当 method=S256 时对 code_verifier 做 SHA-256 并 Base64URL 编码；否则返回原值（plain）
+  - computeCodeChallenge：对 code_verifier 做 SHA-256 并 Base64URL 编码（S256）
   - verifyCodeVerifier：根据 stored challenge 的方法重新计算并与传入 code_verifier 比对
-  - 格式校验：code_verifier 长度 43-128，字符集为 alnum + [-._~]
-- 典型流程
-  - 客户端生成随机 code_verifier，计算 code_challenge（S256 或 plain）
-  - 授权端点保存 code_challenge 与 method
+  - 格式校验：code_verifier 长度 43-128，字符集为 alnum + [-._~]（v1.2.0 起按 RFC 7636 §4.2 在全部签发路径强制）
+- 典型流程（v1.5.0 起仅 S256）
+  - 客户端生成随机 code_verifier，计算 code_challenge（S256）
+  - 授权端点保存 code_challenge 与 method（plain 或省略 method 直接拒绝）
   - 令牌端点用 code_verifier 重新计算并比对，防止授权码被中间人窃取
 
 ```mermaid
@@ -135,9 +135,8 @@ flowchart TD
 Start(["开始"]) --> Gen["生成 code_verifier<br/>长度43-128，合法字符集"]
 Gen --> Challenge{"method = S256 ?"}
 Challenge --> |是| Sha["SHA-256 后 Base64URL 编码"]
-Challenge --> |否| Plain["直接使用 code_verifier"]
+Challenge --> |否| Reject["拒绝（v1.5.0 起 plain 不可用）"]
 Sha --> Save["保存 code_challenge 与 method"]
-Plain --> Save
 Save --> Verify["令牌端点收到 code_verifier"]
 Verify --> Recompute["按 method 重新计算 challenge"]
 Recompute --> Compare{"与存储的 challenge 相等？"}
@@ -286,7 +285,7 @@ CS --> ST
   - 确认客户端存储初始化与可用
 - invalid_grant
   - 检查授权码是否有效、未过期且属于同一客户端
-  - 检查 PKCE：code_verifier 与 code_challenge 是否匹配，method 是否为 S256 或 plain
+  - 检查 PKCE：code_verifier 与 code_challenge 是否匹配，method 必须为 S256（v1.5.0 起）
 - server_error
   - 检查存储写入是否成功（令牌对持久化失败会返回错误）
 - 刷新令牌重用检测
@@ -323,7 +322,7 @@ CS --> ST
 
 ### PKCE 配置与流程要点
 - 生成 code_verifier：长度 43-128，字符集 alnum + [-._~]
-- 计算 code_challenge：优先使用 S256；plain 仅用于兼容
+- 计算 code_challenge：使用 S256（plain 自 v1.5.0 起被授权端点拒绝，v1.6.0 移除逃生阀）
 - 授权端点保存 code_challenge 与 method
 - 令牌端点校验 code_verifier 与 stored challenge 的一致性
 

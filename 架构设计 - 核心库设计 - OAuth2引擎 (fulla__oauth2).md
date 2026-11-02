@@ -72,7 +72,7 @@ C --> B
 - AuthorizationService：负责在授权阶段对用户请求的作用域进行综合评估，包括客户端配置、管理员角色豁免、用户同意记录等。
 - TokenService：集中处理授权码交换、访问令牌与刷新令牌发放、令牌校验、令牌撤销、以及 OIDC id_token 签发。
 - ClientService：提供客户端认证、重定向 URI 校验、客户端允许的作用域校验的统一入口。
-- Pkce：实现 RFC 7636 的 code_verifier/code_challenge 计算与校验，支持 S256/plain。
+- Pkce：实现 RFC 7636 的 code_verifier/code_challenge 计算与校验（协议面仅 S256，v1.5.0 起）。
 - JwkManager：加载 RSA 私钥（环境变量/文件/配置），签发 RS256 的 JWT，并导出 JWKS。
 
 章节来源
@@ -220,9 +220,9 @@ end
 - [AuthorizationService.cc:54-202](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/AuthorizationService.cc#L54-L202)
 
 ### PKCE 扩展
-- 支持 S256 与 plain 两种方法；S256 使用 SHA-256 并 Base64URL 编码；plain 直接透传。
+- 协议面仅支持 S256（v1.5.0 起 plain 被授权端点拒绝、省略 method 不再默认 plain）；S256 使用 SHA-256 并 Base64URL 编码。
 - 校验时重新计算 challenge 并与存储的 challenge 比较。
-- 提供 code_verifier 与 code_challenge 格式校验（字符集与长度限制）。
+- 提供 code_verifier 与 code_challenge 格式校验（字符集与长度限制，RFC 7636 §4.2）。
 
 章节来源
 - [Pkce.cc:11-68](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/pkce/Pkce.cc#L11-L68)

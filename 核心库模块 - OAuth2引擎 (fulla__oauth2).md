@@ -240,7 +240,7 @@ Tok-->>Dev : 返回access_token/refresh_token或错误
 - [AuthorizationService.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/AuthorizationService.cc)
 
 ### PKCE 扩展
-- 计算：Pkce 模块提供 code_challenge 与 code_verifier 的计算方法（S256/plain）。
+- 计算：Pkce 模块提供 code_challenge 与 code_verifier 的计算方法（协议面仅 S256，v1.5.0 起）。
 - 校验：在令牌交换阶段校验 code_verifier 与原始 challenge 的一致性，防止授权码泄露攻击。
 - 最佳实践：所有公共客户端必须启用 PKCE。
 

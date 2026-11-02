@@ -231,7 +231,7 @@ IConsentRepository <|.. PostgresConsentRepository
 ### 配置选项与安全考虑
 - 配置项：
   - oauth2.consent_url：覆盖同意页面地址；
-  - clients.vue-client.redirect_uri：客户端回调地址白名单；
+  - clients.fulla-portal.redirect_uri：客户端回调地址白名单；
   - cleanup_interval_seconds：清理任务间隔；
   - custom_config.cors.allow_origins：跨域白名单；
   - custom_config.frontend.url：前端地址。

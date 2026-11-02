@@ -35,7 +35,7 @@
 本文件为 Fulla 的多因素认证（MFA）API 的完整技术文档，覆盖 TOTP 设置、验证、禁用、登录时二次校验、备份码生成与恢复机制，以及 MFA 状态管理与前后端集成要点。系统提供以下关键能力：
 - 用户自助开启 MFA：生成 TOTP 密钥与 otpauth:// URI（可渲染二维码），并引导用户完成首次验证码校验以启用 MFA。
 - 登录时 MFA 校验：在 OAuth2 授权流程中，对已启用 MFA 的用户进行 TOTP 二次校验，通过后继续发放令牌。
-- 备份码：启用 MFA 时一次性下发若干不可逆哈希存储的备份码，用于账户恢复。
+- 备份码：启用 MFA 时一次性下发若干不可逆哈希存储的备份码，用于账户恢复；**v1.5.0 起可在登录时消费**（TOTP 验证失败自动回落到备份码，一次性字符串相等 CAS 消费，大小写不敏感；令牌响应携带 `backup_codes_remaining`，耗尽最后一码强制重新绑定 TOTP；审计事件 `mfa_backup_code_used`）。
 - 安全存储：TOTP 密钥与备份码均以安全方式持久化；禁用 MFA 会彻底清理敏感数据。
 - 跨客户端绑定保护：记录登录时的 client_id 与 redirect_uri，并在 MFA 校验时严格匹配，防止会话劫持。
 
@@ -134,7 +134,7 @@ API-->>FE : 返回一次性备份码与提示
   - /api/me/mfa/setup：需要 Bearer Token（OAuth2AuthFilter），返回 secret 与 otpauth:// URI。
   - /api/me/mfa/verify：需要 Bearer Token，校验 TOTP 码并启用 MFA，返回一次性备份码。
   - /api/me/mfa/disable：需要 Bearer Token，关闭 MFA 并清理敏感数据。
-  - /oauth2/mfa/verify：登录流程中的 MFA 校验，无需 Bearer Token，但需携带 mfa_token、code、client_id、redirect_uri、scope、nonce。
+  - /oauth2/mfa/verify：登录流程中的 MFA 校验，无需 Bearer Token，但需携带 mfa_token、code、client_id、redirect_uri、scope、nonce。v1.5.0 起 `code` 匹配失败 TOTP 后回落到备份码（有线与遗留两条验证路径均支持），成功消费后响应携带 `backup_codes_remaining`。
 - 错误与审计
   - 统一通过 ErrorResponder 返回结构化错误码（如 AUTH_INVALID_CREDENTIALS、VALIDATION_FORMAT_ERROR 等）。
   - 成功启用与校验后记录审计日志（mfa_enabled、mfa_verified）。
@@ -153,7 +153,7 @@ API-->>FE : 返回一次性备份码与提示
   - setupSecret：生成随机密钥与 otpauth:// URI，写入 mfa_secret。
   - verifyAndEnable：校验 TOTP 码，启用 MFA，生成并哈希备份码后持久化。
   - disable：关闭 MFA，清空密钥与备份码。
-  - verifyLoginCode：登录时校验 TOTP 码（需已启用且当前时间步有效）。
+  - verifyLoginCode：登录时校验 TOTP 码（需已启用且当前时间步有效）；TOTP 失败时回落到备份码消费（v1.5.0，两条验证路径一致）。
   - setPendingBinding/getPendingBinding/clearPendingBinding：维护登录会话与 MFA 校验之间的绑定关系。
 
 章节来源

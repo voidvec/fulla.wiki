@@ -28,10 +28,11 @@
 10. [附录](#附录)
 
 ## 简介
-本指南面向希望将 Fulla 作为可嵌入 C++ SDK 集成的第三方宿主应用。内容涵盖：
+本指南面向希望将 Fulla 作为可嵌入 C++ SDK 集成的第三方宿主应用，并覆盖官方维护的非 C++ HTTP 客户端 SDK。内容涵盖：
 - 使用 find_package 进行 CMake 集成与依赖管理、链接选项
 - 第三方主机集成示例（最小引擎消费与全栈 HTTP 宿主）
 - SDK 核心功能：OAuth2/OIDC 客户端流程、令牌管理与用户认证
+- 非 C++ 消费方：Python / Go / TypeScript 客户端 SDK（v1.6.0 起三语齐备）与 nextjs-demo 参考应用
 - 配置选项、错误处理与最佳实践
 - 版本兼容性与升级指导
 
@@ -192,6 +193,23 @@ API-->>Host : GET /oauth2/authorize -> 重定向/登录
 章节来源
 - [full-stack-host 示例 CMakeLists.txt:1-89](https://github.com/voidvec/fulla/blob/master/examples/full-stack-host/CMakeLists.txt#L1-L89)
 - [full-stack-host 示例 main.cc:1-212](https://github.com/voidvec/fulla/blob/master/examples/full-stack-host/src/main.cc#L1-L212)
+
+### 非 C++ 客户端 SDK（Python / Go / TypeScript）
+> v1.0.0 起 Python 包更名为 PyPI `fulla-oauth2`（旧 `authforge-oauth2` 停止维护）；TypeScript SDK 为 v1.6.0 新增（P1-5）。
+
+- **Python**：PyPI [`fulla-oauth2`](https://pypi.org/project/fulla-oauth2/)
+- **Go**：`github.com/voidvec/fulla/clients/go`
+- **TypeScript/JavaScript**：npm [`fulla-oauth2`](https://www.npmjs.com/package/fulla-oauth2)（`clients/ts`）
+  - 类型化表面由单一 OpenAPI spec 生成（pinned `@hey-api/openapi-ts` 0.99.0；生成的 fetch 客户端自包含，**零运行时依赖**）
+  - 手写认证层：授权码流带 PKCE S256 + state/nonce（`completeAuthorizationFlow` 在任何网络调用前拒绝 state 不匹配与错误回调）、轮换刷新、客户端凭证 M2M（时钟偏移下主动刷新、串行化刷新、恰一次 401 触发重试）
+  - vitest 红线锁定 RFC 7636 测试向量、字节精确的 redirect_uri 往返、机密客户端 Basic 认证（F-017）、刷新重放/401 循环语义
+  - 再生通道：`tools/clients/regen_clients.py --ts-only` + clients-sdk workflow 漂移门禁；npm 发布走手动 dispatch workflow
+- **nextjs-demo**（`examples/nextjs-demo`）：App Router 参考应用 —— 登录 → 回调（state+PKCE 服务端验证）→ httpOnly-cookie 会话 → userinfo → 受保护 API（`/api/me`）→ RP 发起登出；像 npm 消费者一样以 `file:` 依赖使用 SDK（公共客户端，仓库内零密钥）。其 Playwright 冒烟是互操作门禁的第四个驱动（真实浏览器链路）。
+
+章节来源
+- [docs/sdk/sdk-integration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/sdk/sdk-integration-guide.md)
+- [clients/ts](https://github.com/voidvec/fulla/tree/master/clients/ts)
+- [examples/nextjs-demo](https://github.com/voidvec/fulla/tree/master/examples/nextjs-demo)
 
 ### 核心功能使用：OAuth2/OIDC 客户端流程、令牌管理与用户认证
 - 授权码流程（含 PKCE）
