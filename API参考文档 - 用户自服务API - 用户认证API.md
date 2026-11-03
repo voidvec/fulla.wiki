@@ -13,6 +13,8 @@
 - [frontends/admin/src/stores/auth.ts](https://github.com/voidvec/fulla/blob/master/frontends/admin/src/stores/auth.ts)
 - [frontends/user/src/pages/auth/LoginPage.vue](https://github.com/voidvec/fulla/blob/master/frontends/user/src/pages/auth/LoginPage.vue)
 - [frontends/user/src/pages/auth/RegisterPage.vue](https://github.com/voidvec/fulla/blob/master/frontends/user/src/pages/auth/RegisterPage.vue)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [AuthProvidersController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/AuthProvidersController.cc)
 </cite>
 
 ## 目录

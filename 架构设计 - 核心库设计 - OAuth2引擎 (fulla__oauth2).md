@@ -7,6 +7,8 @@
 - [ClientService.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/ClientService.cc)
 - [Pkce.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/pkce/Pkce.cc)
 - [JwkManager.cc](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/jwk/JwkManager.cc)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [CachedClaimMappingsProvider.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/adapters/CachedClaimMappingsProvider.h)
 </cite>
 
 ## 目录
@@ -218,6 +220,17 @@ end
 
 章节来源
 - [AuthorizationService.cc:54-202](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/AuthorizationService.cc#L54-L202)
+
+### 声明映射管线（v1.6.0）
+
+> 增量补篇：`claim_mappings` 表（管理 CRUD `/api/admin/claim-mappings`）驱动自定义属性映射为令牌/用户信息声明；管线实现在 drogon 适配层（StorageClaimMappingsProvider → CachedClaimMappingsProvider）。
+
+- **进程本地缓存（v1.6.0）**：`StorageClaimMappingsProvider` 此前没有缓存，userinfo/签发路径**每次调用**都查一次 `claim_mappings` 表（发布前五场景基准门禁发现该热路径每请求 DB 往返，吃掉场景 17-18% QPS）；现在包裹为 `CachedClaimMappingsProvider` 进程本地缓存，**所有声明映射写路径触发失效钩子**（与 discovery `claims_supported` 刷新同一钩子），TTL 仅用于约束跨进程漂移。
+- **发布语义**：映射声明发布在 id_token（code + refresh 路径，**轮换时重估**）与 userinfo，按映射的触发 scope 门控；`claims_supported` 广告已启用的映射声明。
+
+章节来源
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.6.0] Fixed 声明映射缓存条目与 Added P1-3 条目）
+- [CachedClaimMappingsProvider.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/adapters/CachedClaimMappingsProvider.h)
 
 ### PKCE 扩展
 - 协议面仅支持 S256（v1.5.0 起 plain 被授权端点拒绝、省略 method 不再默认 plain）；S256 使用 SHA-256 并 Base64URL 编码。

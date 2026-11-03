@@ -181,10 +181,21 @@ E["frontend-builder<br/>Node 22 + Vite"] --> F["frontend-runtime<br/>Nginx"]
   - 通过.env.docker批量注入敏感配置（数据库、Redis、JWT密钥路径、CORS、重定向URI、SMTP等）。
   - 密钥目录../../deploy/keys以只读方式挂载到后端与migrate。
   - 默认FULLA_AUTO_MIGRATE=false，迁移通过单独profile执行。
+- **migrate 服务本地构建迁移镜像（v1.2.0）**：migrate 服务同时携带 `image:`（ghcr 版本镜像）与 `build:` 段——
+  `--profile migrate run --rm --build migrate` 从**本地源码**构建迁移镜像执行，而不是拉 release 镜像。
+  动因是 2026-09-12 WSL 演练踩到的坑：不带 `--build` 时 compose 拉取已发布的 release 镜像，它可能落后于
+  未发布的最新迁移，**静默少应用一条迁移**（release 镜像总比刚合入的迁移文件旧）。
+- **FULLA_BOOTSTRAP_ADMIN_PASSWORD 透传（v1.2.0 纳入部署模板）**：以 deploy/docker 现行文件为准，该变量注入
+  `fulla-backend` 服务（空值时 AdminBootstrapper 随机生成密码并**仅在容器日志打印一次**，`docker compose logs backend` 读取）；
+  migrate job 的 environment 精简为 DB/Redis/issuer/JWT 密钥与 `FULLA_PORTAL_CLIENT_SECRET`，不含引导管理员密码——
+  `--migrate-only` 只执行迁移即退出，引导管理员在应用正常启动时创建。
 
 章节来源
-- [deploy/docker/docker-compose.prod.yml:1-221](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L1-L221)
+- [deploy/docker/docker-compose.prod.yml:1-17](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L1-L17)（migrate 本地构建注释）
+- [deploy/docker/docker-compose.prod.yml:123-130](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L123-L130)（AUTO_MIGRATE 与 BOOTSTRAP_ADMIN_PASSWORD）
+- [deploy/docker/docker-compose.prod.yml:159-193](https://github.com/voidvec/fulla/blob/master/deploy/docker/docker-compose.prod.yml#L159-L193)（migrate 服务定义）
 - [deploy/env/docker.env.example:1-89](https://github.com/voidvec/fulla/blob/master/deploy/env/docker.env.example#L1-L89)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.2.0] Changed "Deploy templates"）
 
 ### Docker Compose：调试环境
 - 服务组成：
@@ -343,7 +354,7 @@ Fulla的Docker部署方案采用多阶段构建与Compose编排，兼顾开发�
   - 停止并清理数据：docker-compose -f deploy/docker/docker-compose.yml down -v
 - 常用命令（生产）：
   - 准备.env.docker并启动：docker compose -f deploy/docker/docker-compose.prod.yml --env-file .env.docker up -d
-  - 执行迁移：docker compose -f deploy/docker/docker-compose.prod.yml --env-file .env.docker --profile migrate run --rm migrate
+  - 执行迁移：docker compose -f deploy/docker/docker-compose.prod.yml --env-file .env.docker --profile migrate run --rm --build migrate（`--build` 从本地源码构建迁移镜像，避免 release 镜像落后于最新迁移，v1.2.0）
 - 密钥生成：
   - 使用scripts/generate-jwt-keys.sh生成RSA密钥对，并将私钥路径配置为FULLA_JWT_KEY_PATH。
 

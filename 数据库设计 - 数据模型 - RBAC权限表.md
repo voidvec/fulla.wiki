@@ -5,6 +5,10 @@
 - [V005__rbac_schema.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V005__rbac_schema.sql)
 - [V006__oauth2_scopes.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V006__oauth2_scopes.sql)
 - [V017__multi_tenant.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V017__multi_tenant.sql)
+- [V023__resource_scopes.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V023__resource_scopes.sql)
+- [V043__rbac_permissions_seed.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V043__rbac_permissions_seed.sql)
+- [ADR-0014-rbac-permission-enforcement.md](https://github.com/voidvec/fulla/blob/master/docs/adr/ADR-0014-rbac-permission-enforcement.md)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
 - [rbac-guide.md](https://github.com/voidvec/fulla/blob/master/docs/domains/rbac-guide.md)
 - [data-persistence.md](https://github.com/voidvec/fulla/blob/master/docs/architecture/data-persistence.md)
 - [RoleScopeAdminController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/RoleScopeAdminController.cc)
@@ -128,7 +132,9 @@ Controller-->>Client : "JSON 列表"
 - role_permissions(role_id, permission_id)，主键 (role_id, permission_id)
 - oauth2_scopes(id, name, description, mapped_role, is_default, requires_admin_role)
 - organizations(id, slug, name, logo_uri, primary_color, issuer_override, created_at, updated_at)
-- users.org_id、oauth2_clients.org_id 用于多租户隔离
+- 多租户口径更新（v1.4.0）：users.org_id 弃用保留（成员资格经 organization_members）；
+  oauth2_clients.org_id 死列已删除（V036）。组织角色（owner/admin/member）与全局 RBAC
+  正交——组织 admin 不是系统 admin。
 
 ```mermaid
 erDiagram
@@ -237,6 +243,44 @@ Grant --> End
 - [AuthorizationService.cc:54-83](https://github.com/voidvec/fulla/blob/master/libs/oauth2/src/protocol/AuthorizationService.cc#L54-L83)
 - [OAuth2Plugin.cc:142-162](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/plugin/OAuth2Plugin.cc#L142-L162)
 
+### 权限执行落地：ADR-0014 三门模型（v1.6.0）
+
+> v1.6.0（P1-8）之前，`role_permissions` 是**零执行的死 schema**——没有任何业务代码读它做
+> 授权决策（只有 drogon_ctl 生成的 ORM 样板引用它）。真正守门的是两条平行的
+> scope 链 + HTTP 层角色门。ADR-0014 把权限重定义为"**角色可持有的资源-scope 集**"
+> 并接入全部三道门。
+
+- **语义（ADR-0014 决策 1）**：一条 `permissions` 行 = 一个角色持有某资源 scope 的权利；
+  权限名**就是** V023 种下的资源 scope 名（`users:read`、`clients:write`、`audit:read`…），
+  不发明新权限语法；`role_permissions` 即"该角色附带哪些资源 scope"。
+- **V043 种子**（文件 [V043__rbac_permissions_seed.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V043__rbac_permissions_seed.sql)；
+  注意文件头注释写作 V045，系规划期编号重排的遗留，以文件名为准）：
+  - 权限目录入库：V023 的 9 个 resource scope 名 + `admin` 超级权限（隐含全集）；
+  - admin 角色授全量（幂等 `ON CONFLICT DO NOTHING`）——管理员行为前后逐字节一致；
+  - 4 个 V005 遗留名（`user:read` / `user:write` / `user:delete` / `admin:access`）原地
+    标记 `[LEGACY: retired by V045]` 退役（迁移检查 M4 禁顶层 DELETE，用 UPDATE）；
+  - 诚实记录（F3）：V005 给 USER 角色播的遗留 `user:read` 行**未动**——执行层只读
+    V023 形状的权限名，该行等价于无权限；升级的管理员需用新名重新授权。
+- **三门执行**（ADR-0014 Erratum 2 的实测拓扑）：
+  1. **链①（DB 列链）**：`oauth2_scopes.requires_admin_role` 仍是"管理类 scope"的
+     分类来源（降级为 deprecated，读到 v2.0）；`ScopeDecisionEngine` 的注入谓词改为
+     **权限判定**——"scope ∈ 管理类 ∧ scope ∉ 该用户经任意角色的权限并集 → invalid"；
+  2. **链②（硬编码链）**：`IdentityService::scopeRequiresAdminRole` 改读 DB 加载的
+     管理类集合（原字面量集删除）；`validateUserRolesForScopes` 同样做权限判定；
+  3. **门③（HTTP 层）**：`AuthorizationFilter` 的 rbac_rules 条目接受
+     `{"permissions": [...]}`，最具体优先匹配；兜底规则与 DEFAULT DENY 基线不变——
+     没有门③，委托管理员在任何 scope 逻辑运行前就被 403。
+- **解锁的能力——委托管理员**：自定义角色可授子集（如 helpdesk 只持 `users:read`：
+  能列用户、其余皆拒）；两步登录路径的 scope 也经同一引擎分级（此前无过滤地签码）。
+- 非目标（明确出界）：角色层级、角色→客户端绑定、org 范围角色（P1-8 后再议）、
+  ABAC/通用策略引擎、ResourceScopeRegistry 映射与同意机制的改变。
+
+章节来源
+- [ADR-0014-rbac-permission-enforcement.md](https://github.com/voidvec/fulla/blob/master/docs/adr/ADR-0014-rbac-permission-enforcement.md)（决策 + Erratum 2 三门模型）
+- [V043__rbac_permissions_seed.sql:1-45](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V043__rbac_permissions_seed.sql#L1-L45)
+- [V023__resource_scopes.sql:1-30](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V023__resource_scopes.sql#L1-L30)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（v1.5.0 ADR-0014 / v1.6.0 P1-8 段）
+
 ### 权限继承、组合与冲突解决
 - 继承：通过角色层次（如 admin 继承 user 的能力）可实现继承；当前 schema 未强制层级，但可通过命名约定与默认分配实现（如 admin 自动获得所有权限）。
 - 组合：用户可拥有多个角色，权限为各角色权限的并集；role_permissions 的多对多关系天然支持组合。
@@ -272,8 +316,13 @@ Forbidden --> End
 ### 权限矩阵表示
 以下为简化示例，展示角色与权限的对应关系（实际以数据库为准）：
 
-- admin：user:read、user:write、user:delete、admin:access
-- user：user:read
+- V005 时代种子（v1.6.0 前的形状，现已退役标记）：
+  - admin：user:read、user:write、user:delete、admin:access
+  - user：user:read
+- v1.6.0（V043）之后的执行口径：
+  - admin：users:read、users:write、clients:read、clients:write、tokens:read、
+    tokens:write、roles:read、roles:write、audit:read、admin（十个，全量）
+  - 自定义角色（如 helpdesk）：任意子集（如仅 users:read）——委托管理员
 
 使用场景：
 - 前端菜单与按钮可见性控制。

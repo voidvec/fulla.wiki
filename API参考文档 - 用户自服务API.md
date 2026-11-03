@@ -18,6 +18,7 @@
 - [libs/identity/include/fulla/identity/SocialAuthService.h](https://github.com/voidvec/fulla/blob/master/libs/identity/include/fulla/identity/SocialAuthService.h)
 - [libs/identity/src/social/GoogleAuthService.cc](https://github.com/voidvec/fulla/blob/master/libs/identity/src/social/GoogleAuthService.cc)
 - [libs/drogon/src/controllers/SessionController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
 </cite>
 
 ## 目录
@@ -296,6 +297,37 @@ V --> |失败| E["返回验证错误"]
 - [libs/drogon/include/fulla/drogon/controllers/UserSelfServiceController.h:13-47](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/UserSelfServiceController.h#L13-L47)
 - [libs/drogon/src/controllers/UserSelfServiceController.cc:99-700](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/UserSelfServiceController.cc#L99-L700)
 
+### v1.2.0–v1.6.0 新增自助端点总览
+
+- **v1.2.0 — 邮箱验证未认证重发**：`POST /api/verify-email/resend-by-email`（仅凭邮箱
+  重发验证邮件，限流 + 防枚举通用响应；memory 存储下禁用）。详见
+  [[API参考文档 - 用户自服务API - 邮箱验证API]]。
+- **v1.3.0（authforge 序列，2026-08）— 社交账号绑定/解绑**：`/api/me/social/links`
+  三端点——GET 列表、POST `/{provider}/authorize` 铸一次性 state 开启绑定、
+  POST/DELETE `/{provider}` 完成绑定/解绑（`profile` scope；最后凭据守卫）。
+- **v1.4.0 — 多租户自助面**：
+  - `GET /api/auth/providers`（公开，未认证）：返回本部署启用的外部登录 provider 及完整
+    `authorize_url`，登录页社交按钮由该响应渲染；
+  - `/api/me/applications*`（自助开放平台）：GET/POST 注册应用（按用户配额、24h 创建
+    限流、https 或回环 redirect URI）、PATCH/DELETE 管理、POST rotate-secret（凭据仅
+    展示一次）、POST transfer（组织转移）；
+  - `/api/me/organizations/*`：创建/查看组织、成员管理、单次使用哈希邀请（72h、邮箱
+    验证）、组织级同意与同意请求工作流（approve/reject）、所有者提名/接受
+    （successor-nomination）；
+  - `PATCH /api/me/profile`：`display_name` / `avatar_url` 展示字段（格式校验）。
+- **v1.5.0 — 公开上下文与凭据删除**：`GET /oauth2/authorize-context?client_id=`（公开，
+  登录/同意屏显示应用名）；`DELETE /api/me/webauthn/credentials/{credentialId}`
+  （passkey 移除，所有权谓词绑定，通用 404 防探测）。
+- **v1.6.0 — 自定义属性**：`GET/PUT /api/me/profile/custom-attributes`（全量替换，
+  深度 ≤ 2、≤ 8 KiB、严格键语法；声明映射的数据源）。
+
+> 版本脉络与 Breaking 迁移清单见 [[版本动态]]；社交登录细节见
+> [[API参考文档 - 用户自服务API - 用户认证API]]。
+
+章节来源
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.2.0]–[1.6.0] 段落）
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/auth/providers、/api/me/applications、/api/me/organizations、/api/me/profile/custom-attributes 等路径块）
+
 ## 依赖关系分析
 - 控制器注册：启动时集中注册各控制器，包括用户自服务、密码重置、MFA、WebAuthn等
 - 鉴权过滤器：受保护端点通过OAuth2AuthFilter进行令牌校验
@@ -361,6 +393,8 @@ WAC --> |"部分端点需鉴权"| Auth
 - 修改密码：PUT /api/me/password
 - 授权应用：GET /api/me/authorized-apps、DELETE /api/me/authorized-apps/{clientId}
 - 删除账户：DELETE /api/me
+- v1.2.0–v1.6.0 新增（resend-by-email、社交绑定、我的应用、组织、自定义属性等）：
+  见上文 "v1.2.0–v1.6.0 新增自助端点总览" 一节
 
 章节来源
 - [libs/drogon/src/controllers/SessionController.cc:172-224](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/SessionController.cc#L172-L224)

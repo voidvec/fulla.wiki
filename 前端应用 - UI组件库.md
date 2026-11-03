@@ -441,6 +441,7 @@ Logo["AppLogo.vue"] --> Admin["AdminLayout.vue"]
   - 原语颜色（OKLCH 色彩空间），语义化颜色抽象，便于暗色主题切换
   - 排版、间距、圆角、阴影、动效、层级 z-index、布局尺寸等统一令牌
   - 暗色主题通过 data-theme="dark" 覆盖语义令牌
+  - 语义色 token `bg-surface` / `bg-surface-alt`（`--color-surface` 经 @theme 注册，暗色下随主题覆盖；v1.4.0 暗色模式修复引入）：v1.4.0 新增账户页（我的应用、组织）的输入框曾写死 `bg-white`，暗色模式下呈白底；已统一改用 `bg-surface`，卡片/表格/下拉菜单等表面一律用语义 token 而非原始色值（见 [[版本动态]]）
 - 组件样式
   - 基于 Tailwind 类名与 CSS 变量组合，确保一致性
   - 组件内部不硬编码颜色，优先使用设计令牌对应的类名

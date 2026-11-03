@@ -11,6 +11,10 @@
 - [V011__mfa_support.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V011__mfa_support.sql)
 - [V013__account_lockout.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V013__account_lockout.sql)
 - [MfaController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/MfaController.cc)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [V033__users_profile_fields.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V033__users_profile_fields.sql)
+- [V036__organization_consents_org_context.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V036__organization_consents_org_context.sql)
+- [V044__custom_attributes_claim_mappings.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V044__custom_attributes_claim_mappings.sql)
 </cite>
 
 ## 目录
@@ -200,6 +204,32 @@ Ctrl-->>C : 200 JSON
 - [V011__mfa_support.sql:1-6](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V011__mfa_support.sql#L1-L6)
 - [openapi.json:1755-1831](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L1755-L1831)
 - [MfaController.cc:239-301](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/MfaController.cc#L239-L301)
+
+### v1.4.0–v1.6.0 增量：org_id 写面移除与新用户字段
+
+- **`users.org_id` 管理写入面已移除（v1.4.0 Breaking，V036 组织锚定统一）**：管理端
+  创建/更新用户 API 不再接受 `users.org_id`——请求体包含该键直接 400 拒绝；详情响应中的
+  `org_id` 退化为只读遗留列（未设置时为 null，列保留至 v2.0 再删）。组织成员资格此后
+  **仅**经 M:N `organization_members` 表表达（应用归属则经 `oauth2_client_owners.org_id`）；
+  同迁移顺带 DROP 了从未读写的 `oauth2_clients.org_id` 死列。
+- **`display_name` / `avatar_url` 字段（v1.4.0，V033）**：users 表新增展示名与头像 URL。
+  自助侧经 `PATCH /api/me/profile` 写入（键可选，缺省不动、空串清空）：display_name
+  去首尾空白、上限 100 码点、禁控制字符；avatar_url 须为 https URL、≤2048 字符
+  （原样透出，服务端永不抓取）。CHANGELOG [1.4.0] 记为"管理端与自助 PATCH"，但当前 openapi
+  的管理端 users 契约与 UserAdminService 实现均未提供这两个字段的写入面，以契约为准。
+- **`users.custom_attributes`（v1.6.0，V044，P1-3 #280）**：用户自定义属性文档
+  （声明映射的数据源），自助 `GET/PUT /api/me/profile/custom-attributes` 全量替换读写：
+  JSON 对象、深度 ≤ 2、序列化 ≤ 8 KiB、键语法 `^[a-z][a-z0-9_]{0,63}$`、原型污染键拒绝
+  （`CUSTOM_ATTRIBUTES_INVALID`）；memory 存储部署返回 404。管理侧经
+  `/api/admin/claim-mappings` 把 `custom_attributes.<key>` 映射为发布声明，见
+  [[API参考文档 - 管理API]] 的新增端点总览。
+
+章节来源
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/admin/users、/api/me/profile、/api/me/profile/custom-attributes 路径块）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.4.0]、[1.6.0] 段落）
+- [V033__users_profile_fields.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V033__users_profile_fields.sql)
+- [V036__organization_consents_org_context.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V036__organization_consents_org_context.sql)
+- [V044__custom_attributes_claim_mappings.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V044__custom_attributes_claim_mappings.sql)
 
 ## 依赖关系分析
 - 控制器依赖服务：UserAdminController 仅做路由适配，实际逻辑在 UserAdminService

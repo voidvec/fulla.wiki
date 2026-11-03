@@ -204,7 +204,7 @@ RedisPass -- 是 --> VEnd
 ### 使用示例（以源码路径引用）
 - 加载与校验：参见应用入口中对 ConfigManager 的调用方式。
   - 参考路径：[main.cc:75-95](https://github.com/voidvec/fulla/blob/master/apps/server/src/main.cc#L75-L95)
-- 环境变量覆盖验证：测试用例验证了 FULLA_DB_NAME 与 FULLA_VUE_CLIENT_SECRET 的覆盖效果。
+- 环境变量覆盖验证：测试用例验证了 FULLA_DB_NAME 与 FULLA_VUE_CLIENT_SECRET（v1.3.0 起更名为 FULLA_PORTAL_CLIENT_SECRET，旧名为废弃别名、映射同一配置路径）的覆盖效果。
   - 参考路径：[EnvConfigTest.cc:41-82](https://github.com/voidvec/fulla/blob/master/tests/unit/config/EnvConfigTest.cc#L41-L82)
 - 配置结构验证：测试用例验证了插件配置与存储类型合法性。
   - 参考路径：[ConfigTest.cc:39-63](https://github.com/voidvec/fulla/blob/master/tests/unit/config/ConfigTest.cc#L39-L63)

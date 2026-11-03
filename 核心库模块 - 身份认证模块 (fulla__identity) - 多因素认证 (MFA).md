@@ -125,7 +125,7 @@ Ctrl-->>C : 返回令牌与 mfa_verified=true
 - OTP 计算：按 30 秒时间步长对计数器进行 HMAC-SHA1 计算，取偏移后 4 字节并模 10^6 得到 6 位数字。
 - 容错窗口：验证时允许 ±1 个时间步长的时钟偏差，提升用户体验。
 - QR 链接：构造 otpauth://totp 链接，包含 issuer、account、secret、算法、位数与周期等参数。
-- 备份码：生成由无歧义字符集组成的短码，供紧急恢复使用。
+- 备份码：生成由无歧义字符集组成的短码（8 位十六进制），供紧急恢复使用；**v1.5.0 起可在登录时消费**——`/oauth2/mfa/verify` 在 TOTP 校验失败时回落匹配备份码（大小写不敏感，一次性字符串相等 CAS 消费），响应携带 `backup_codes_remaining`，耗尽最后一码要求重新绑定 TOTP（审计 `mfa_backup_code_used`）。
 
 ```mermaid
 flowchart TD

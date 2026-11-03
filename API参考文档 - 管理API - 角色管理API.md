@@ -11,6 +11,10 @@
 - [IRoleRepository.h](https://github.com/voidvec/fulla/blob/master/libs/identity/include/fulla/identity/IRoleRepository.h)
 - [openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
 - [AdminRoleScopeApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminRoleScopeApiHttpTest.cc)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [docs/adr/ADR-0014-rbac-permission-enforcement.md](https://github.com/voidvec/fulla/blob/master/docs/adr/ADR-0014-rbac-permission-enforcement.md)
+- [V043__rbac_permissions_seed.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V043__rbac_permissions_seed.sql)
+- [AuthorizationFilter.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/filters/AuthorizationFilter.cc)
 </cite>
 
 ## 目录
@@ -259,6 +263,46 @@ ROLES ||--o{ USER_ROLES : "被分配"
 
 章节来源
 - [openapi.json:646-666](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L646-L666)
+
+### 权限级执行（ADR-0014，v1.6.0，P1-8 #285）
+
+v1.6.0 落地 ADR-0014：**permission = 角色的资源-scope 集**，`role_permissions` 从死 schema
+变为委托管理员机制：
+
+- **语义**：一条 permission 即一个资源 scope 名（V023 词汇：`users:read`、`clients:write`、
+  `audit:read` 等），不发明新权限文法；细粒度授权面仍是 OAuth2 scope 模型
+  （scope 目录 + `ResourceScopeRegistry` 的 (path,method)→scope 映射）。`admin` 保持
+  超级 scope，蕴含全部资源 scope。V043 播种权限目录（V023 九个名字 + admin）并为 admin
+  角色授予全集；V005 的四个遗留权限名原地标记退役（V005 给 user 角色播种的遗留 `user:read`
+  行不被执行层读取，等同无权限——迁移方需按新名重新授予）。
+- **读写端点**：
+  - GET `/api/admin/roles/{roleId}/permissions`：返回 `permissions[]` 权限名列表（404 未知角色）
+  - PUT `/api/admin/roles/{roleId}/permissions`：请求体 `permissions`（字符串数组，必填），
+    全量替换权限集；列表中每个名字必须存在于权限目录，未知名字使整个替换失败（400）；
+    审计 `role_permissions_updated`，提交时失效角色-权限缓存（仅单实例失效，多实例漂移为
+    已知限制）；memory 存储模式使用编译期默认映射（admin → 全部十项，user → 无）
+- **三道管理门执行（ADR-0014 Erratum 2 的三 gate 拓扑）**：
+  1. HTTP 层门 `AuthorizationFilter`：`rbac_rules` 条目新增对象形式
+     `{"roles": [...], "permissions": [...]}`（调用者的角色→权限并集须覆盖列出的全部名字），
+     按最具体优先匹配；`/api/admin/.*` → `["admin"]` 兜底与 DEFAULT DENY 基线不变。
+     委托管理员必须在此层配置具体规则（如随附 `apps/server/config.json` 的
+     `"/api/admin/users.*": {"permissions": ["users:read"]}`），否则在 scope 逻辑之前即被 403；
+  2. scope 决策链：`ScopeDecisionEngine` 谓词为"scope 属 admin 类且不在用户的角色→权限
+     并集内 → 拒绝"——admin 类的**分类**仍读已废弃的 `requires_admin_role` 列（保留至 v2.0），
+     是否放行的**判定**改为权限制（并集覆盖该 scope，或持字面 `admin` 超级角色）；
+  3. 角色校验链：`validateUserRolesForScopes` 同样走权限查询，两条 scope 链结论一致。
+  另外，两步门户登录现在也经同一引擎分级 scope，只为通过校验的 scope 签发授权码（此前
+  不过滤，委托控制台会拿到其用户并无权限的 admin 类 scope）。
+- **解锁委托管理员**：自定义角色可授予子集（如 helpdesk 仅 `users:read`）——验收标准即
+  "仅有 users:read 的新角色能列用户且仅能列用户"；`admin` 角色行为与从前完全一致。
+
+章节来源
+- [docs/adr/ADR-0014-rbac-permission-enforcement.md](https://github.com/voidvec/fulla/blob/master/docs/adr/ADR-0014-rbac-permission-enforcement.md)
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/admin/roles/{roleId}/permissions 路径块）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.5.0] ADR-0014 契约、[1.6.0] 段落）
+- [V043__rbac_permissions_seed.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V043__rbac_permissions_seed.sql)
+- [AuthorizationFilter.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/filters/AuthorizationFilter.cc)（rbac_rules 对象形式与最具体优先匹配）
+- [docs/operate/configuration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md)（§15 RBAC permission enforcement）
 
 ## 依赖关系分析
 - 控制器依赖应用服务进行业务编排。

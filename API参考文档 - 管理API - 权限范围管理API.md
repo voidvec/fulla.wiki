@@ -13,6 +13,9 @@
 - [test-admin-endpoints.sh](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-admin-endpoints.sh)
 - [test-admin-endpoints.ps1](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-admin-endpoints.ps1)
 - [scopes-management.spec.ts](https://github.com/voidvec/fulla/blob/master/frontends/admin/tests/e2e/scopes-management.spec.ts)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [DiscoveryController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/DiscoveryController.cc)
+- [V041__client_logo_and_scope_description_zh.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V041__client_logo_and_scope_description_zh.sql)
 </cite>
 
 ## 目录
@@ -214,6 +217,31 @@ end
 - [scopes-management.spec.ts:56-87](https://github.com/voidvec/fulla/blob/master/frontends/admin/tests/e2e/scopes-management.spec.ts#L56-L87)
 - [test-admin-endpoints.sh:459-480](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-admin-endpoints.sh#L459-L480)
 - [test-admin-endpoints.ps1:519-546](https://github.com/voidvec/fulla/blob/master/scripts/backend/test-admin-endpoints.ps1#L519-L546)
+
+### v1.5.0–v1.6.0 增量：scope 目录供给 discovery、中文同意文案与资源矩阵端点
+
+- **scope 目录化喂给 discovery 的 `scopes_supported`（v1.5.0）**：两个元数据端点
+  （`/.well-known/openid-configuration` 与 `/.well-known/oauth-authorization-server`）的
+  `scopes_supported` 改由 DB scope 目录供给——**60 秒缓存**；memory 存储模式回退到核心集
+  （admin/email/openid/org/profile），目录读取失败时沿用上次成功的缓存（发现端点必须可答）；
+  V023 遗留的裸 `read`/`write` 行不再广告。本页管理的 oauth2_scopes 目录因此成为
+  广告面的权威源：`org` 与 resource scope 族不再"已实现但未广告"；`claims_supported`
+  同时对账到实际发射集。集成测试在两个元数据端点上冻结
+  grants/auth-methods/PKCE/scopes/claims，元数据漂移即 CI 失败。
+- **中文同意屏文案 `description_zh`（v1.6.0，P1-1 #279，V041）**：POST/PUT
+  `/api/admin/scopes` 新增 `description_zh`（≤ 512 字符；`description` 同为 ≤ 512），
+  同意上下文在中文页面下发该文案；PUT 传空串清除；描述变更以前后差异（before/after）记入
+  审计（`scope_updated`）。
+- **GET `/api/admin/scopes/resources`（#43，authforge 序列 v1.2.0 引入，原快照未收录）**：
+  只读返回中央 `ResourceScopeRegistry` 的 **(path, method) → required_scopes / implied_by
+  矩阵**，不访问数据库；用于核对"哪些资源受哪些 scope 保护"。v1.6.0 的 ADR-0014 权限模型
+  （permission 名即资源 scope 名）复用同一词汇，见 [[API参考文档 - 管理API - 角色管理API]]。
+
+章节来源
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.5.0] 目录化发现 + 对账契约段落；authforge 序列 [1.2.0] #43）
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/admin/scopes、/api/admin/scopes/{scopeId}、/api/admin/scopes/resources 路径块）
+- [DiscoveryController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/DiscoveryController.cc)（scopes_supported 目录缓存与回退）
+- [V041__client_logo_and_scope_description_zh.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V041__client_logo_and_scope_description_zh.sql)
 
 ## 依赖关系分析
 - 控制器依赖服务层：RoleScopeAdminController仅做路由与参数传递，具体逻辑在RoleScopeAdminService

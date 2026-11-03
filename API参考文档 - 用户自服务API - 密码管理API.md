@@ -33,6 +33,7 @@
 文档重点说明：
 - 密码重置流程、邮箱验证机制、临时令牌管理与安全策略
 - 密码强度校验规则、令牌有效期与防暴力破解机制
+- 口令哈希算法（PBKDF2-SHA256，310k 轮）与遗留哈希拒绝策略（v1.1.0）
 - 完整的用户体验流程与前端集成要点
 
 ## 项目结构
@@ -245,6 +246,42 @@ boolean used
 - [V009__password_reset_tokens.sql:4-13](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V009__password_reset_tokens.sql#L4-L13)
 - [V010__email_verification.sql:6-15](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V010__email_verification.sql#L6-L15)
 - [V021__widen_email_verification_tokens_email.sql:1-8](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V021__widen_email_verification_tokens_email.sql#L1-L8)
+
+### 增量：口令哈希算法、遗留哈希拒绝与重置撤销口径（v1.1.0–v1.5.0）
+
+**口令哈希为 PBKDF2-SHA256，310,000 轮（v1.5.0 文档对齐）**
+
+- 新口令一律以 PBKDF2-SHA256 哈希，迭代 **310,000 轮**（OWASP 2023 建议）；存储格式
+  `$pbkdf2-sha256$310000$<hex盐>$<hex哈希>`，每口令独立随机盐（Argon2id 为预留升级项，
+  尚未实现）。v1.5.0 的 gap-analysis 文档对齐把此前文档中的错误哈希描述统一修正为该口径
+  （TECH_SPECS 与 drogon AGENTS.md），代码自 authforge 序列 v1.1.0 起即为该实现。
+
+**遗留无盐 SHA-256 全路径拒绝（v1.1.0 Breaking，#103）**
+
+- `auth.allow_legacy_hash` 默认 **false**（配置键缺省同样按 false 处理）；无盐 SHA-256
+  旧哈希在**所有路径**上被拒绝——包括改密时对旧密码的校验分支。
+- 存量迁移途径：**邮件/管理员发起的密码重置**（重置写入 PBKDF2 哈希即完成迁移），或临时
+  重开 `allow_legacy_hash` 窗口（窗口内登录会透明重哈希）。注意**仅靠"修改密码"无法自助
+  迁移**——旧密码校验走的也是被拒绝的分支。
+- **策略拒绝不计入账户锁定**：密码长度等策略性拒绝不会累积锁定计数（锁定只统计真实凭据
+  失败；v1.2.0 起失败登录还会补烧一次 PBKDF2 以拉平 miss/锁定/策略拒绝的时序侧信道）。
+
+**口令重置的会话撤销双键化并消费未用重置令牌（v1.2.0，审计 P0-3）**
+
+- 重置成功后的批量撤销此前只按内部数值 id 匹配令牌行，而登录/MFA/社交签发的令牌行以
+  `public_sub`（UUID）为主体键——响应声称"已撤销全部会话"，实际公开主体键令牌全部存活。
+  现在撤销谓词为 **`user_id = public_sub OR user_id = 内部 id`** 双键（与删除账户同形），
+  access 与 refresh 令牌均覆盖。
+- 同时消费该用户**其余所有未使用的重置令牌**（P2-11：被截获的第二封重置邮件不能在它
+  所保护的口令失效后仍然可用）。
+
+章节来源
+- [PasswordHasher.h:10-29](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/utils/PasswordHasher.h#L10-L29)（310,000 轮与存储格式）
+- [PasswordHasher.cc:13](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/utils/PasswordHasher.cc#L13)（`PBKDF2_ITERATIONS = 310000`）
+- [AuthService.cc:308](https://github.com/voidvec/fulla/blob/master/libs/identity/src/AuthService.cc#L308)（allow_legacy_hash=false 下旧格式拒绝）
+- [config.json:204](https://github.com/voidvec/fulla/blob/master/apps/server/config.json#L204)（`"allow_legacy_hash": false`）
+- [PasswordResetService.cc:256-326](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/PasswordResetService.cc#L256-L326)（双键撤销 + 其余重置令牌消费）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.1.0] 遗留哈希 Breaking、[1.2.0] P0-3、[1.5.0] 文档对齐段落）
 
 ## 依赖关系分析
 - 控制器依赖服务层处理业务逻辑，并通过Drogon框架获取数据库客户端

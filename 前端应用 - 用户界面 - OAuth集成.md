@@ -183,6 +183,14 @@ ShowError --> End
 - [ConsentPage.vue:1-106](https://github.com/voidvec/fulla/blob/master/frontends/user/src/pages/oauth/ConsentPage.vue#L1-L106)
 - [AuthorizationEndpointController.cc:95-533](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/AuthorizationEndpointController.cc#L95-L533)
 
+### 应用名与社交登录的运行时发现（v1.4.0/v1.5.0 新增）
+
+- **登录/同意屏显示应用名**：前端经 `authService.getAuthorizeContext(clientId)` 调用公开端点 `GET /oauth2/authorize-context?client_id=`（v1.5.0，仅活跃客户端），取得注册名 `client_name`：
+  - LoginPage 在恢复授权时以 `Continue to {app}` 展示目标应用名（`auth.login.continueTo` 文案，降级时 `{app}` 为裸 client id）；ConsentPage 同样以该端点渲染应用注册名，而非裸 client id。
+  - **任何失败都降级返回原始 client id**——品牌查询绝不阻断登录/同意流程（catch 后原样返回 client_id）。
+- **社交按钮运行时渲染**：登录页社交按钮改由公开端点 `GET /api/auth/providers`（v1.4.0）的响应渲染，该端点返回每个已启用 provider 的完整 `authorize_url`；前端构建变量 `VITE_GITHUB_CLIENT_ID` 等已移除，切换 domestic/international 分层只需后端重启，无需前端重建。发现接口不可达时整段社交区域隐藏（降级为仅密码登录）。
+- 版本脉络见 [[版本动态]]。
+
 ### 回调页面（CallbackPage）
 - 功能要点
   - 挂载时解析query中的code或error。
@@ -226,6 +234,9 @@ end
 - [TokenEndpointController.cc:561-800](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/TokenEndpointController.cc#L561-L800)
 
 ### 设备验证页面（DeviceVerifyPage）
+
+> 注意：该页面与其路由（/device/verify）已从用户端前端移除——它调用的是不存在的端点，且真正的 `/oauth2/device/approve` 为管理员门控，设备审批已移至管理控制台（gap-fix E2 / plan D5）。以下为历史设计描述。
+
 - 功能要点
   - 输入user_code并提交POST /oauth2/device/verify。
   - 成功后显示“设备授权成功”，提示可关闭页面。

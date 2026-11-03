@@ -29,6 +29,7 @@
 - 请求发送验证邮件（由注册或业务侧触发，调用服务层生成令牌并发送邮件）
 - 执行邮箱验证（GET /api/verify-email?token=...）
 - 重新发送验证邮件（POST /api/verify-email/resend，需已认证用户）
+- 未认证按邮箱重发验证邮件（POST /api/verify-email/resend-by-email，v1.2.0）
 
 文档将说明：
 - 邮箱验证端到端流程、令牌生成与存储、有效期策略
@@ -65,11 +66,12 @@ SVC --> MAIL["邮件服务<br/>IEmailService"]
 
 ## 核心组件
 - 控制器 EmailVerificationController
-  - 暴露两个端点：GET /api/verify-email、POST /api/verify-email/resend
+  - 暴露三个端点：GET /api/verify-email、POST /api/verify-email/resend、POST /api/verify-email/resend-by-email（v1.2.0）
   - 仅做参数解析与回调封装，业务逻辑下沉至服务层
 - 服务 EmailVerificationService
   - verifyToken：校验并消费一次性令牌，标记用户邮箱为已验证
   - resendVerification：在已认证用户下重新发送验证邮件
+  - requestVerificationByEmail（v1.2.0）：未认证按邮箱重发验证邮件
   - sendVerificationEmail：生成安全令牌、哈希后持久化，并构造验证链接发送邮件
 - 数据模型与迁移
   - users.email_verified：布尔标志表示邮箱是否已验证
@@ -244,6 +246,61 @@ C-->>FE : 响应
 章节来源
 - [EmailVerificationService.cc:205-263](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/EmailVerificationService.cc#L205-L263)
 
+### 未认证按邮箱重发（v1.2.0）
+
+**POST `/api/verify-email/resend-by-email`**（#198）：仅凭邮箱地址重发验证邮件，解决
+"注册后未验证 → 拿不到令牌 → 无法调用需认证的 /resend"的死锁。v1.2.0 起自助注册也会
+立即发送验证邮件。
+
+- 请求：JSON 体 `{"email": "..."}`（也接受表单参数 `email`）；缺 email 返回 400
+  `VALIDATION_MISSING_REQUIRED_FIELD`
+- 限流：F-018 请求级限流器按 **(ip, email)** 桶计数，每个被接受的请求都计入共享
+  `auth.rate_limit` 预算（默认 30 次/分钟）；超限返回 **429** 并携带 `Retry-After`；
+  生产布局的 Hodor 网关自 v1.2.0 起对本端点叠加更严的 per-ip `sub_limit`
+- 防枚举：**未知邮箱、已验证、已发送三种情况返回同一通用响应**
+  （"If the email exists and is unverified, a verification link has been sent"）——调用方
+  无法借此探测哪些邮箱已注册；邮箱先归一化再查询；数据库查询失败也只答通用响应（错误
+  仅记录服务端日志）
+- memory 存储部署：无持久化即无令牌可存可验，端点退化为直接返回通用响应、不发送任何
+  邮件（事实禁用）
+- 响应：200（通用消息体）/ 400 / 429
+
+```mermaid
+sequenceDiagram
+participant FE as "前端"
+participant C as "控制器"
+participant S as "服务层"
+participant RL as "限流器<br/>RateLimiter"
+participant D as "数据库"
+FE->>C : POST /api/verify-email/resend-by-email {email}
+C->>S : requestVerificationByEmail()
+S->>RL : 检查 (ip, email) 桶
+alt 超限
+RL-->>S : 受限
+S-->>FE : 429 + Retry-After
+else 通过
+S->>D : 按归一化邮箱查用户
+alt 未知/已验证/无邮箱/DB 故障
+D-->>S : 任意结果
+S-->>FE : 200 通用响应（不泄露差异）
+else 未验证且有邮箱
+D-->>S : 用户
+S->>S : 生成令牌并发送邮件
+S-->>FE : 200 通用响应
+end
+end
+```
+
+图表来源
+- [EmailVerificationController.cc:82-90](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/EmailVerificationController.cc#L82-L90)
+- [EmailVerificationService.cc:329-436](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/EmailVerificationService.cc#L329-L436)
+
+章节来源
+- [EmailVerificationService.cc:329-436](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/services/EmailVerificationService.cc#L329-L436)
+- [EmailVerificationController.cc:34-47](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/EmailVerificationController.cc#L34-L47)
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/verify-email/resend-by-email 路径块）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.2.0] Added：#198 未认证重发段落）
+
 ### 邮件模板与前端集成
 - 邮件内容
   - 主题：固定标题
@@ -264,8 +321,9 @@ C-->>FE : 响应
   - 令牌一次性使用：通过原子删除保证不可重用
   - 有效期限制：默认24小时
   - 重发接口：需要已认证用户，避免匿名滥用
+  - 未认证重发接口（v1.2.0）：按 (ip, email) 限流 + 防枚举通用响应（见上文）
 - 建议增强
-  - 增加频率限制（如每分钟最多N次重发）
+  - ~~增加频率限制（如每分钟最多N次重发）~~（v1.2.0 已落地，见上）
   - 针对同一用户/邮箱的短期冷却期
   - 审计日志与告警（异常高频请求）
   - 可配置的验证码强度与过期时间
@@ -371,6 +429,7 @@ S --> MAIL["邮件服务<br/>IEmailService"]
 - 接口清单
   - GET /api/verify-email?token=xxx：执行邮箱验证
   - POST /api/verify-email/resend：重新发送验证邮件（需已认证）
+  - POST /api/verify-email/resend-by-email：未认证按邮箱重发验证邮件（v1.2.0；限流 + 防枚举，memory 存储下禁用）
 - 数据模型
   - users.email_verified：邮箱验证状态
   - email_verification_tokens：令牌存储与过期控制

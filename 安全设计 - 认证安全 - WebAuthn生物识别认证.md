@@ -29,6 +29,17 @@
 11. [结论](#结论)
 
 ## 简介
+> **⚠️ 版本注记（先读）**：下文描述的是 v1.1.0 之前的快照期实现——彼时"签名验证作为后续任务规划"。
+> **v1.1.0（#142）起该前提已推翻**：注册与认证 finish 执行**真实 W3C WebAuthn Level 2 验证**
+> （ES256、fmt="none"；challenge 绑定 300s TTL 且无条件一次性消费；UV 必需；signCount 原子 CAS
+> 克隆检测；crossOrigin=true 断言拒绝）。旧请求体契约（`{credential_id, public_key}` 注册 /
+> 裸 credential_id 登录——即下文流程图所示）**被拒绝**；V028 迁移清空了全部存量未验证凭据；
+> `webauthn.rp_origins` 成为**必需**配置键（缺失即 fail-closed），RP 展示名默认 `Fulla`（v1.3.1），
+> 生产环境经 `FULLA_WEBAUTHN_RP_*` 环境变量传入（v1.3.2）。v1.5.0 新增
+> `DELETE /api/me/webauthn/credentials/{credentialId}`（passkey 可移除，所有权绑定删除谓词，
+> 审计 `webauthn_credential_deleted`）。详见 [[API参考文档 - 用户自服务API - WebAuthn生物识别API]]
+> 与 [[版本动态]]；下文其余内容保留作快照期实现参考。
+
 本文件系统性说明 Fulla 中基于 WebAuthn（FIDO2）的生物识别认证实现，覆盖客户端注册、认证流程、密钥管理、凭据存储与查询、RP（Relying Party）配置、错误处理、性能考量以及跨平台兼容性与降级策略。当前实现聚焦于“挑战-响应”的会话式流程与凭据生命周期管理；生产级密码学验证（attestation/assertion签名校验）作为后续任务规划，不在本版本范围内。
 
 ## 项目结构

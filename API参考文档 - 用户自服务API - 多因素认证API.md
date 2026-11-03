@@ -134,7 +134,7 @@ API-->>FE : 返回一次性备份码与提示
   - /api/me/mfa/setup：需要 Bearer Token（OAuth2AuthFilter），返回 secret 与 otpauth:// URI。
   - /api/me/mfa/verify：需要 Bearer Token，校验 TOTP 码并启用 MFA，返回一次性备份码。
   - /api/me/mfa/disable：需要 Bearer Token，关闭 MFA 并清理敏感数据。
-  - /oauth2/mfa/verify：登录流程中的 MFA 校验，无需 Bearer Token，但需携带 mfa_token、code、client_id、redirect_uri、scope、nonce。v1.5.0 起 `code` 匹配失败 TOTP 后回落到备份码（有线与遗留两条验证路径均支持），成功消费后响应携带 `backup_codes_remaining`。
+  - /oauth2/mfa/verify：登录流程中的 MFA 校验，无需 Bearer Token，但需携带 mfa_token、code、client_id、redirect_uri、scope、nonce。v1.5.0 起 `code` 匹配失败 TOTP 后回落到备份码（有线与遗留两条验证路径均支持），成功消费后响应携带 `backup_codes_remaining`；第二因子为备份码时响应还携带 `mfa_rebind_required`（最后一码耗尽时为 true，提示前端引导重新绑定 TOTP）。注：openapi.yaml 的该响应 schema 尚未声明这两个字段，以控制器实现为准。
 - 错误与审计
   - 统一通过 ErrorResponder 返回结构化错误码（如 AUTH_INVALID_CREDENTIALS、VALIDATION_FORMAT_ERROR 等）。
   - 成功启用与校验后记录审计日志（mfa_enabled、mfa_verified）。
@@ -180,10 +180,17 @@ API-->>FE : 返回一次性备份码与提示
   - generateCode/verifyCode：基于时间步长与容差窗口生成与校验 6 位数字码。
 - 备份码
   - generateBackupCodes：生成若干 8 字符、去歧义字符集的备用码，供一次性下发。
+- 条目标签与 issuer（v1.3.1）
+  - 认证器条目的 issuer 默认为 **Fulla**（此前默认内部代号，扫码后条目显示
+    `OAuth2Server:<subject>`），账号标签为用户名；可用 `custom_config.mfa.totp_issuer`
+    或环境变量 `FULLA_MFA_TOTP_ISSUER` 覆盖。已添加的旧条目不受影响，重新扫码即显示新名。
 
 章节来源
 - [TotpUtils.h:63-82](https://github.com/voidvec/fulla/blob/master/libs/identity/include/fulla/identity/TotpUtils.h#L63-L82)
 - [TotpUtils.cc:153-184](https://github.com/voidvec/fulla/blob/master/libs/identity/src/mfa/TotpUtils.cc#L153-L184)
+- [MfaController.cc:313-324](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/MfaController.cc#L313-L324)（totp_issuer 默认 Fulla、可配置）
+- [ConfigTypes.h:49](https://github.com/voidvec/fulla/blob/master/libs/common/include/fulla/common/config/ConfigTypes.h#L49)（FULLA_MFA_TOTP_ISSUER env 映射）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.3.1] TOTP 条目命名修正）
 
 ### 数据库模型：users 表 MFA 字段
 - 新增列

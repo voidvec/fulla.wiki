@@ -124,10 +124,10 @@ U-->>C : 200 用户信息(JSON)
   - 参考路径: [DiscoveryController.h:22-34](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/DiscoveryController.h#L22-L34), [apps/server/openapi.yaml:42-71](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L42-L71)
 
 - 其他协议端点
-  - /oauth2/introspect: POST (RFC 7662)，客户端凭据认证
-  - /oauth2/revoke: POST (RFC 7009)，客户端凭据认证
+  - /oauth2/introspect: POST (RFC 7662)，客户端凭据认证（aud 自 v1.5.0 起有值；org 令牌暴露 org_id）
+  - /oauth2/revoke: POST (RFC 7009)，客户端凭据认证（v1.2.0 起级联撤销整个刷新族）
   - /oauth2/device_authorization: POST 设备授权
-  - /oauth2/device/verify: GET/POST 设备验证
+  - /oauth2/device/approve: POST 设备审批（管理员门控；快照期记载的 /oauth2/device/verify 端点并不存在，用户端 DeviceVerifyPage 已随之移除）
   - 参考路径: [apps/server/openapi.yaml:1326-1397](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L1326-L1397), [apps/server/openapi.yaml:1535-1563](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L1535-L1563)
 
 章节来源

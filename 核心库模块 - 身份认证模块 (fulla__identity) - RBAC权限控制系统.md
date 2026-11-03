@@ -29,6 +29,8 @@
 ## 简介
 本文件系统性地说明 Fulla 的 RBAC（基于角色的访问控制）与 OAuth2 Scope（权限范围）能力，覆盖角色管理、权限范围定义与管理、请求拦截与授权决策流程、以及“三重作用域控制模型”的设计与实践。文档面向不同技术背景的读者，提供从概念到实现、从配置到排错的完整指引。
 
+> **v1.6.0 增量（ADR-0014，权限级执行）**：permission = 角色的资源-scope 集，经 `GET/PUT /api/admin/roles/{roleId}/permissions` 分配；执行集成进**三道门**——两道 scope 链（ScopeDecisionEngine 谓词、IdentityService）加 HTTP 层 `AuthorizationFilter::checkAccess`（`rbac_rules` 条目可携带 `{"permissions":[...]}`，最具体优先，DEFAULT DENY 基线不变）。此前权限表有而未被执行的局面就此收口，**委托管理员**（持有限权限而非全局 admin 角色）由此解锁。详见 [[安全设计 - 授权安全]] 与 [[版本动态]]。
+
 ## 项目结构
 RBAC 与 Scope 相关能力分布在以下位置：
 - 数据库迁移：角色、权限、用户-角色关联、OAuth2 Scopes、客户端-Scopes、用户同意记录等表结构

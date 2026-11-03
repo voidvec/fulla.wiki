@@ -8,6 +8,9 @@
 - [ClientManagementService.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/admin/ClientManagementService.cc)
 - [openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)
 - [openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [V039__post_logout_redirect_uris.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V039__post_logout_redirect_uris.sql)
+- [V041__client_logo_and_scope_description_zh.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V041__client_logo_and_scope_description_zh.sql)
 </cite>
 
 ## 目录
@@ -215,6 +218,37 @@ R-->>C : 201 Created
 章节来源
 - [openapi.yaml:197-241](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml#L197-L241)
 - [ClientManagementService.cc:418-577](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/admin/ClientManagementService.cc#L418-L577)
+
+### v1.4.0–v1.6.0 增量：开放平台治理、登出重定向专用注册与认证方式约束
+
+- **自助应用暂停/恢复（v1.4.0，开放平台治理）**：POST `/api/admin/clients/{clientId}/suspend`
+  与 POST `.../resume`（请求体可选，响应 `{client_id, status}`）。暂停用于滥用处置：暂停期间
+  客户端校验失败，新的授权码与令牌兑换均不成功。仅作用于自助注册的应用——管理端创建的
+  客户端（无 owners 行）不能在此暂停/恢复，返回 404。
+- **品牌图 `logo_uri`（v1.6.0，P1-1 #279，V041）**：POST/PUT `/api/admin/clients` 新增
+  `logo_uri`（≤ 512 字符，用于登录/同意屏），仅限 https（回环主机开发豁免）、不得含
+  userinfo/fragment，校验规则独立于 redirect 注册规则；PUT 传空串清除。
+- **专用 `post_logout_redirect_uris` 注册（v1.5.0，V039）**：end_session 此前用客户端的登录
+  redirect 列表校验登出重定向。现在**非空的专用注册为权威**（登录合法但未注册登出的 URI
+  被拒绝），空注册保留向登录 redirect 列表回退的旧行为。该数组当前经 RFC 7591 动态注册
+  （`POST /oauth2/register`，接受并回显，逗号串存储、同 scheme 策略）写入；本页的
+  `/api/admin/clients` CRUD 不管理该字段。
+- **PUBLIC 客户端认证方式锁定为 `none`（v1.6.0 管理控制台，F-017）**：令牌端点自 authforge
+  序列 v1.1.0 起即严格按客户端注册的 `token_endpoint_auth_method` 执行——
+  `client_secret_basic`（默认）仅接受 HTTP Basic（body 带 client_secret 拒绝）、
+  `client_secret_post` 仅接受表单字段（Basic 头拒绝）、PUBLIC（`none`）仅提交 client_id
+  （携带任何 client_secret 拒绝）。v1.6.0 起管理控制台的 "Register (RFC 7591)" 表单对
+  PUBLIC 客户端将认证方式下拉锁定为 `none`。
+- **RFC 7591 动态注册衔接（v1.4.0 上线，v1.6.0 P1-7 #284 曝光到管理控制台）**：
+  `POST /oauth2/register`（管理员门控）与本页管理台面向同一客户端表——控制台注册成功时
+  生成的 client_secret 恰展示一次（与门户相同的展示语义），审计复用 `client_registered`；
+  端点细节见 [[API参考文档 - OAuth2_OIDC协议端点]] 的 "v1.4.0–v1.6.0 增补的协议端点" 一节。
+
+章节来源
+- [openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/admin/clients、/api/admin/clients/{clientId}/suspend、/resume、/oauth2/register、/oauth2/token 路径块）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.4.0] 开放平台、[1.5.0] V039、[1.6.0] RFC 7591 段落；authforge 序列 [1.1.0] token_endpoint_auth_method）
+- [V039__post_logout_redirect_uris.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V039__post_logout_redirect_uris.sql)
+- [V041__client_logo_and_scope_description_zh.sql](https://github.com/voidvec/fulla/blob/master/apps/server/migrations/V041__client_logo_and_scope_description_zh.sql)
 
 ## 依赖关系分析
 - 控制器与服务解耦：控制器仅做路由与分发，服务承载业务与数据访问

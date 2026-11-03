@@ -23,6 +23,10 @@
 - [tests/integration/admin/AdminAuditApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminAuditApiHttpTest.cc)
 - [tests/integration/admin/AdminTokenApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminTokenApiHttpTest.cc)
 - [docs/history/PRD/production_hardening_p1_tasks.md](https://fulla.dev/docs/intro)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [docs/adr/ADR-0014-rbac-permission-enforcement.md](https://github.com/voidvec/fulla/blob/master/docs/adr/ADR-0014-rbac-permission-enforcement.md)
+- [EmailTemplateAdminController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/EmailTemplateAdminController.cc)
+- [OAuth2CleanupService.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/plugin/OAuth2CleanupService.h)
 </cite>
 
 ## 目录
@@ -249,6 +253,47 @@ end
 - [apps/server/docs/api/openapi.json:306-371](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json#L306-L371)
 - [libs/drogon/include/fulla/drogon/controllers/AuditController.h:16-39](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/controllers/AuditController.h#L16-L39)
 - [libs/drogon/include/fulla/drogon/admin/AuditService.h:34-41](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/admin/AuditService.h#L34-L41)
+
+### v1.4.0–v1.6.0 新增管理端点总览
+
+自 wiki 快照（2026-08-25）之后，管理面新增了以下端点组（均要求 Bearer Token 并通过管理门：访问令牌须持有该路由所需的资源 scope（由 `ResourceScopeRegistry` 声明，如 `users:read`；`admin` scope 蕴含全部资源 scope；F-010/#43，authforge 序列 v1.2.0 起，不足时 403 `insufficient_scope`），HTTP 层默认要求 admin 角色，v1.6.0 起可按权限委托，见 [[API参考文档 - 管理API - 角色管理API]]）：
+
+- **组织管理 `/api/admin/organizations*`（v1.4.0 多租户发布，v1.6.0 P1-4 #281 补全）**
+  - GET/POST `/api/admin/organizations`（列表 / 创建；slug 3–50 位小写字母数字与连字符，首尾须为字母数字）
+  - GET `/api/admin/organizations/{slug}`（详情）
+  - PATCH `/api/admin/organizations/{slug}`（v1.6.0：编辑 name/logo_uri/primary_color，slug 不可变；审计 `org_updated`）
+  - DELETE `/api/admin/organizations/{slug}`（v1.6.0：软删除，单事务封闭级联——slug 改写为 `#del-<id>` 占位、作废待定邀请与继任提名、撤销组织同意、暂停其名下客户端（未过期令牌 introspect 为 inactive）、解除成员关系；审计 `org_deleted`）
+  - GET `/api/admin/organizations/{slug}/members`、DELETE `.../members/{userId}`（v1.6.0：只读成员花名册 / 移除成员；移除最后一名 owner 返回 409，须先转移所有权；审计 `org_member_removed`）
+  - POST `/api/admin/organizations/{slug}/transfer-ownership`（v1.4.0：所有权兜底转移，请求体 `user_id`；目标升为 owner，原 owner 行降为 admin）
+- **角色权限 `/api/admin/roles/{roleId}/permissions`（v1.6.0，ADR-0014 / P1-8 #285）**
+  - GET：返回角色的权限名列表（permissions[] 字符串数组）
+  - PUT：全量替换角色权限集；每个名字必须存在于权限目录（V043 播种），未知名字使整个替换失败；审计 `role_permissions_updated`，提交时失效角色-权限缓存
+  - 语义与三道管理门详见 [[API参考文档 - 管理API - 角色管理API]]
+- **scope-资源矩阵 GET `/api/admin/scopes/resources`（#43，authforge 序列 v1.2.0 引入，原快照未收录）**
+  - 只读返回中央 `ResourceScopeRegistry` 的 (path, method) → required_scopes / implied_by 矩阵，不访问数据库
+- **审计 CSV 导出 GET `/api/admin/logs/export`（v1.6.0，P1-6 #283）**
+  - 过滤参数与列表端点一致（action/outcome/actor_id），外加必填时间窗 from/to（epoch 秒），除非显式 `all=true`；缺时间窗返回 400 `AUDIT_EXPORT_WINDOW_REQUIRED`
+  - 行数上限 `audit.export_max_rows`（默认 500k，请求参数 `limit` 只能调低）；超限 400 `AUDIT_EXPORT_TOO_LARGE`
+  - CSV 单元格做公式注入加固（前导 `=` `+` `-` `@` tab CR 加 `'` 前缀）；审计 `audit_exported`；memory 存储部署返回 404
+  - 配套分区保留策略：按月分区 `audit_logs_pYYYY_MM` 整月早于 `custom_config.audit.retention_months`（0/未设 = 永久保留）即整区 DROP，DEFAULT 分区永不删除，仅 PostgreSQL 存储
+- **邮件模板管理 `/api/admin/email-templates*`（v1.6.0，P1-2 #278，V040）**
+  - GET `/api/admin/email-templates`：列出全部模板（template_key × locale；memory 存储部署返回 404）
+  - GET/PUT `/api/admin/email-templates/{key}/{locale}`：按 key + locale（BCP47-light，如 en、zh-CN）读取 / 创建或更新模板行（subject/body_html/body_text/updated_at；PUT 必填 subject 与 body_html，审计 `email_template_updated`；无此行时 GET 返回 404 `EMAIL_TEMPLATE_NOT_FOUND`）；保存时内容策略拒绝 script/iframe/form/object/embed/base 标签、`javascript:`/`data:`/`vbscript:` URL 与 `email.allowed_link_domains` 之外的外链（`EMAIL_TEMPLATE_CONTENT_REJECTED`）；变量用 `{{name}}` 占位符，替换值由引擎做 HTML 转义；SMTP 下以 multipart/alternative（text + HTML）发送
+  - POST `/api/admin/email-templates/{key}/{locale}/test-send`：请求体 `to`（必填）；以合成样例变量（不含真实用户 PII）渲染并发送测试邮件；收件人必须是管理员本人地址或在 `email.test_recipients` 白名单内（否则 403 `EMAIL_TEST_RECIPIENT_DENIED`）；滚动 24 小时按管理员配额 `email.test_send_quota_per_day`（默认 10，超限 429 `EMAIL_TEST_QUOTA_EXCEEDED`）；审计 `email_test_sent`
+- **声明映射 CRUD `/api/admin/claim-mappings`（v1.6.0，P1-3 #280，V044）**
+  - GET `/api/admin/claim-mappings`：列出全部映射（id/scope_name/claim_name/source_path/include_in/enabled）
+  - POST：创建映射，字段 scope_name、claim_name、source_path、include_in（`id_token`/`userinfo`/`both`，默认 both）；红线：claim_name 不得为保留声明（`CLAIM_MAPPING_RESERVED_CLAIM`）、scope_name 不得为 `openid`（`CLAIM_MAPPING_FORBIDDEN_SCOPE`）、source_path 必须在白名单 `custom_attributes.<key>` / `user.display_name` 内（`CLAIM_MAPPING_INVALID_SOURCE`）
+  - PUT/DELETE `/api/admin/claim-mappings/{mappingId}`：整体更新 / 删除（404 未知映射）
+  - 生效面：映射声明按触发 scope 门控发布到 id_token（code + refresh 路径，轮换时重估）与 userinfo；`claims_supported` 广告已启用的映射声明
+
+> 令牌侧的配套口径（introspection 的 `aud`/`org_id`、组织覆盖缓存）见 [[API参考文档 - 管理API - 令牌管理API]]；版本脉络与 Breaking 迁移清单见 [[版本动态]]。
+
+章节来源
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/admin/claim-mappings、/api/admin/email-templates、/api/admin/logs/export、/api/admin/organizations、/api/admin/roles/{roleId}/permissions、/api/admin/scopes/resources 各路径块）
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.4.0]/[1.6.0] 段落）
+- [docs/adr/ADR-0014-rbac-permission-enforcement.md](https://github.com/voidvec/fulla/blob/master/docs/adr/ADR-0014-rbac-permission-enforcement.md)
+- [EmailTemplateAdminController.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/controllers/EmailTemplateAdminController.cc)
+- [OAuth2CleanupService.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/plugin/OAuth2CleanupService.h)（audit retention）
 
 ## 依赖关系分析
 - 控制器仅做 HTTP 适配，将请求委派给对应服务。

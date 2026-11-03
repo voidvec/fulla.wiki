@@ -11,6 +11,9 @@
 - [ITokenRepository.h](https://github.com/voidvec/fulla/blob/master/libs/oauth2/include/fulla/oauth2/repository/ITokenRepository.h)
 - [AdminTokenApiHttpTest.cc](https://github.com/voidvec/fulla/blob/master/tests/integration/admin/AdminTokenApiHttpTest.cc)
 - [openapi.json](https://github.com/voidvec/fulla/blob/master/apps/server/docs/api/openapi.json)
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)
+- [OAuth2CleanupService.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/plugin/OAuth2CleanupService.h)
+- [docs/operate/configuration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md)
 </cite>
 
 ## 目录
@@ -224,6 +227,56 @@ Ctrl-->>Admin : "响应"
 
 章节来源
 - [TokenManagementService.cc:323-337](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/admin/TokenManagementService.cc#L323-L337)
+
+### v1.1.1–v1.6.0 增量：OIDC 密钥摘要、introspection 口径与审计导出
+
+**GET `/api/admin/oidc/keys` 改报实时签名密钥库（v1.1.1 Breaking，#110）**
+
+- 上文的扁平字段 kid/kty/alg/use/key_status 已被替换为：`keys[]` 数组（每项含
+  kid/kty/alg/use 与 `status`：`active` = 签发新令牌，`published` = 轮换宽限期内仅用于验签）、
+  `active_kid` 与 `key_count`；`status`、`jwks_uri`、`discovery_uri`、`note` 保留（`note`
+  改为轮换步骤提示）。密钥材料（n/e）仍从 `/.well-known/jwks.json` 读取，本端点只汇总轮换状态。
+- 配套密钥库：`plugins.OAuth2Plugin.config.oidc.signing_keystore_dir`（每个 `<kid>.pem`
+  一把 RSA 私钥 + `active_kid` 标记文件）；JWKS 发布全部已加载公钥，验签按 JWT 头的 kid
+  路由；轮换为"发布 → 切换 → 退役"三次重启流程，见
+  [configuration-guide.md §9](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md)。
+
+**introspection 的事实口径（/oauth2/introspect，RFC 7662）**
+
+- **`aud` 有值（v1.5.0）**：`audience` 列自 V002 起有列无值；v1.5.0 起**每条签发路径**
+  （授权码、客户端凭证、刷新轮换）都写入 audience，introspection 的 `aud` 不再永久为空。
+- **`org_id` 有值（v1.4.0）**：以组织上下文签发的令牌（authorize 携带 `org_id` 参数绑定）
+  与组织持有应用的客户端凭证令牌，在 introspection 中暴露 `org_id`（令牌自身的绑定；组织名
+  与角色仅经 userinfo 提供）。注意这是**令牌事实**而非实时成员资格——userinfo 与 id_token
+  签发会复核成员资格，introspection 不复核（以访问令牌 TTL 为界）。
+- **org-overlay 60s TTL 插件缓存（v1.6.0）**：introspection 的组织覆盖查询
+  （`oauth2_client_owners`）从每请求一次 DB 往返改为 60 秒 TTL 的插件缓存，由两处
+  owner 行写路径（开放平台暂停/恢复、组织软删除级联）在提交后精确失效。
+
+**审计 CSV 导出与分区保留（v1.6.0，P1-6 #283）**
+
+- GET `/api/admin/logs/export`：CSV 导出审计流水。过滤参数与列表端点一致
+  （action/outcome/actor_id）+ 必填时间窗 from/to（epoch 秒），除非显式 `all=true`
+  （缺时间窗 400 `AUDIT_EXPORT_WINDOW_REQUIRED`）；
+  行数上限 `audit.export_max_rows`（默认 500k，请求 `limit` 只能调低），超限 400
+  `AUDIT_EXPORT_TOO_LARGE`；单元格公式注入加固（前导 `=` `+` `-` `@` tab CR 加 `'`
+  前缀）；审计 `audit_exported`；memory 存储部署 404。
+- 分区保留策略：按月分区 `audit_logs_pYYYY_MM`（V025 命名）整月早于保留窗即整区 DROP，
+  保留窗 `custom_config.audit.retention_months`（0/未设 = 永久保留）；DEFAULT 分区永不
+  删除；仅声明了 postgres 存储时生效，失败只记日志不阻塞清理周期。
+
+**关联新端点组（本页只列指针）**
+
+- 邮件模板管理 `/api/admin/email-templates*`（v1.6.0，P1-2 #278：DB 模板 + multipart/alternative
+  邮件 + test-send）与声明映射 CRUD `/api/admin/claim-mappings`（v1.6.0，P1-3 #280）——
+  端点细节见 [[API参考文档 - 管理API]] 的 "v1.4.0–v1.6.0 新增管理端点总览" 一节。
+
+章节来源
+- [CHANGELOG.md](https://github.com/voidvec/fulla/blob/master/CHANGELOG.md)（[1.1.1] #110 密钥库、[1.4.0] introspection org_id、[1.5.0] audience 段落、[1.6.0] Fixed/Added 段落）
+- [apps/server/openapi.yaml](https://github.com/voidvec/fulla/blob/master/apps/server/openapi.yaml)（/api/admin/oidc/keys、/api/admin/logs/export 路径块，IntrospectionResponse schema）
+- [docs/operate/configuration-guide.md](https://github.com/voidvec/fulla/blob/master/docs/operate/configuration-guide.md)（§9 JWKS Key Rotation、§13 Audit Log Export & Retention）
+- [TokenManagementService.cc](https://github.com/voidvec/fulla/blob/master/libs/drogon/src/admin/TokenManagementService.cc)（getOidcKeys 实时密钥库视图）
+- [OAuth2CleanupService.h](https://github.com/voidvec/fulla/blob/master/libs/drogon/include/fulla/drogon/plugin/OAuth2CleanupService.h)（maintainAuditRetention / retentionDropCandidates）
 
 ## 依赖关系分析
 - 控制器依赖服务：TokenAdminController将请求委派给TokenManagementService。
